@@ -104,3 +104,20 @@ CREATE TABLE IF NOT EXISTS projeto (
 	link TEXT NOT NULL,
 	updated_at TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS radar_uso_mensal (
+	mes_ano TEXT PRIMARY KEY,
+	requisicoes INTEGER NOT NULL DEFAULT 0 CHECK (requisicoes >= 0),
+	updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS radar_decisao (
+	place_id TEXT PRIMARY KEY,
+	status TEXT NOT NULL CHECK (status IN ('IMPORTADO', 'DESCARTADO')),
+	lead_id TEXT,
+	created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	FOREIGN KEY (lead_id) REFERENCES lead(id) ON DELETE SET NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_radar_decisao_status ON radar_decisao(status);

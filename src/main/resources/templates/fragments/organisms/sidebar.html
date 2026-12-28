@@ -23,6 +23,11 @@
         <th:block th:replace="~{fragments/atoms/icon :: svg('target')}"></th:block>
         <span class="sidebar-label">Leads</span>
     </a>
+    <a th:href="@{/painel/radar}" class="nav-link"
+       th:attr="aria-current=${activeNav == 'radar' ? 'page' : null}">
+        <th:block th:replace="~{fragments/atoms/icon :: svg('radar')}"></th:block>
+        <span class="sidebar-label">Radar</span>
+    </a>
     <a th:href="@{/painel/projetos}" class="nav-link"
        th:attr="aria-current=${activeNav == 'projetos' ? 'page' : null}">
         <th:block th:replace="~{fragments/atoms/icon :: svg('folder')}"></th:block>

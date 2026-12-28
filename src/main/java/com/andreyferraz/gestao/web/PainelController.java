@@ -76,6 +76,11 @@ public class PainelController {
 		return "pages/leads/index";
 	}
 
+	@GetMapping("/radar")
+	public String radar() {
+		return "pages/radar/index";
+	}
+
 	@GetMapping("/projetos")
 	public String projetos() {
 		return "pages/projetos/index";

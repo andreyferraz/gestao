@@ -42,6 +42,7 @@ class HomeControllerTest {
 				"/painel/clientes/" + clienteId + "/editar",
 				"/painel/vendedores",
 				"/painel/leads",
+				"/painel/radar",
 				"/painel/projetos",
 				"/painel/chamados",
 				"/painel/relatorios",
@@ -103,6 +104,25 @@ class HomeControllerTest {
 		assertThat(html)
 				.doesNotContain("sem backend")
 				.doesNotContain("Estáticos");
+	}
+
+	@Test
+	void painelRadar_deveRenderizarEstruturaAcessivelEModalNativoDeImportacao() throws Exception {
+		String html = mockMvc.perform(get("/painel/radar").with(user("admin").roles("ADMIN")))
+				.andExpect(status().isOk())
+				.andReturn().getResponse().getContentAsString();
+
+		assertThat(html)
+				.contains("id=\"radar-busca-form\"")
+				.contains("id=\"radar-quota-progress\"")
+				.contains("id=\"radar-import-dialog\"")
+				.contains("closedby=\"any\"")
+				.contains("aria-labelledby=\"radar-import-title\"")
+				.contains("Dados fornecidos via Google Maps")
+				.contains("/js/pages/radar-logic.js")
+				.contains("/js/pages/radar-page.js")
+				.doesNotContain("role=\"dialog\"")
+				.doesNotContain("aria-modal");
 	}
 
 	@Test

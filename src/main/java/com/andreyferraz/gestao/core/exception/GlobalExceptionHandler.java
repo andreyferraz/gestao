@@ -11,6 +11,7 @@ import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.server.ResponseStatusException;
 
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
@@ -70,6 +71,18 @@ public class GlobalExceptionHandler {
 			HttpServletRequest request) {
 		String message = String.format("Parametro obrigatorio ausente: '%s'.", ex.getParameterName());
 		return buildError(HttpStatus.BAD_REQUEST, message, request.getRequestURI());
+	}
+
+	@ExceptionHandler(ResponseStatusException.class)
+	public ResponseEntity<ApiError> handleResponseStatusException(
+			ResponseStatusException ex,
+			HttpServletRequest request) {
+		HttpStatus status = HttpStatus.resolve(ex.getStatusCode().value());
+		HttpStatus effectiveStatus = status != null ? status : HttpStatus.INTERNAL_SERVER_ERROR;
+		String message = (ex.getReason() != null && !ex.getReason().isBlank())
+				? ex.getReason()
+				: effectiveStatus.getReasonPhrase();
+		return buildError(effectiveStatus, message, request.getRequestURI());
 	}
 
 	@ExceptionHandler(Exception.class)

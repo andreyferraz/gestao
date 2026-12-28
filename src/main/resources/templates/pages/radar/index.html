@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{templates/app-shell :: layout('Radar', 'radar', ~{::content}, null, null, ~{::pageScripts})}">
+<body>
+<th:block th:fragment="content">
+    <div class="stack-md">
+        <!-- Organismo 1: Cota mensal e estado de configuração -->
+        <section id="radar-quota-banner" class="card radar-quota-card" aria-labelledby="radar-quota-heading">
+            <div class="radar-quota-top">
+                <div class="stack-xs">
+                    <div class="row">
+                        <h2 id="radar-quota-heading" class="card-title">Consumo mensal da Google Places API</h2>
+                        <span id="radar-quota-badge" class="badge badge-info">Carregando...</span>
+                    </div>
+                    <p id="radar-quota-subtitle" class="card-subtitle">
+                        Cada página analisada (até 20 locais) consome 1 requisição. Máximo de 3 páginas (60 locais) por consulta.
+                    </p>
+                </div>
+
+                <div class="radar-quota-meta">
+                    <strong id="radar-quota-counter" class="radar-quota-counter">0 / 900</strong>
+                    <span id="radar-quota-mes" class="muted">Mês UTC: --</span>
+                </div>
+            </div>
+
+            <div class="radar-progress-wrap">
+                <label for="radar-quota-progress" class="visually-hidden">Uso da cota mensal de requisições do Radar</label>
+                <progress id="radar-quota-progress" class="radar-progress" value="0" max="100">0%</progress>
+                <span id="radar-quota-percent" class="muted">0%</span>
+            </div>
+
+            <div class="row-between radar-quota-footer">
+                <span id="radar-descartados-info" class="muted">Descartados salvos: 0</span>
+                <button id="radar-limpar-descartados" type="button" class="btn btn-secondary btn-sm" disabled>
+                    Limpar descartados
+                </button>
+            </div>
+        </section>
+
+        <div id="radar-config-alert" class="alert-banner alert-warning" role="status" hidden>
+            <strong>API do Google Places não configurada.</strong>
+            <span>Defina a variável de ambiente <code>APP_GOOGLE_PLACES_API_KEY</code> (em <code>.env.local</code> ou no systemd de produção) e reinicie a aplicação para habilitar as buscas do Radar.</span>
+        </div>
+
+        <div id="radar-feedback" class="alert-banner alert-info" aria-live="polite" hidden>
+            <div class="row-between">
+                <span id="radar-feedback-text"></span>
+                <button id="radar-undo-descarte" type="button" class="btn btn-secondary btn-sm" hidden>Desfazer</button>
+            </div>
+        </div>
+
+        <!-- Organismo 2: Busca parametrizada e refinamento local -->
+        <section class="card stack-md" aria-labelledby="radar-busca-heading">
+            <div class="card-header">
+                <div>
+                    <h2 id="radar-busca-heading" class="card-title">Prospecção de negócios sem website próprio</h2>
+                    <p class="card-subtitle">
+                        Filtra empresas ativas sem website ou usando apenas redes sociais/agregadores (Instagram, Facebook, Linktree, WhatsApp).
+                    </p>
+                </div>
+            </div>
+
+            <search>
+                <form id="radar-busca-form" class="stack-md" aria-labelledby="radar-busca-heading" novalidate>
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="radar-nicho">Nicho ou segmento <span aria-hidden="true">*</span></label>
+                            <input id="radar-nicho"
+                                   name="nicho"
+                                   type="search"
+                                   maxlength="120"
+                                   placeholder="Ex.: Clínica odontológica, Oficina mecânica, Padaria"
+                                   autocomplete="off"
+                                   enterkeyhint="next"
+                                   required
+                                   data-error="err-r-nicho">
+                            <span id="err-r-nicho" class="field-error">Informe o nicho ou segmento para pesquisar.</span>
+                        </div>
+
+                        <div class="field">
+                            <label for="radar-cidade">Cidade ou região <span aria-hidden="true">*</span></label>
+                            <input id="radar-cidade"
+                                   name="cidade"
+                                   type="search"
+                                   maxlength="120"
+                                   placeholder="Ex.: Curitiba, PR"
+                                   autocomplete="address-level2"
+                                   enterkeyhint="search"
+                                   required
+                                   data-error="err-r-cidade">
+                            <span id="err-r-cidade" class="field-error">Informe a cidade ou região para pesquisar.</span>
+                        </div>
+                    </div>
+
+                    <div class="row radar-busca-acoes">
+                        <button id="radar-buscar-btn" type="submit" class="btn btn-primary">
+                            <th:block th:replace="~{fragments/atoms/icon :: svg('search')}"></th:block>
+                            <span id="radar-buscar-btn-label">Buscar leads sem site (1 req)</span>
+                        </button>
+                        <span class="field-hint">Os filtros abaixo refinam os resultados já carregados sem consumir requisições extras.</span>
+                    </div>
+                </form>
+            </search>
+
+            <fieldset class="radar-filtros-locais">
+                <legend class="radar-filtros-legend">Refinamento local (não consome cota)</legend>
+                <div class="radar-filtros-grid">
+                    <div class="field">
+                        <label for="radar-filtro-nota">Nota mínima</label>
+                        <select id="radar-filtro-nota" name="notaMinima">
+                            <option value="0">Qualquer nota</option>
+                            <option value="3.5">3,5+ estrelas</option>
+                            <option value="4">4,0+ estrelas</option>
+                            <option value="4.5">4,5+ estrelas</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="radar-filtro-avaliacoes">Avaliações mínimas</label>
+                        <select id="radar-filtro-avaliacoes" name="avaliacoesMinimas">
+                            <option value="0">Qualquer quantidade</option>
+                            <option value="5">5+ avaliações</option>
+                            <option value="20">20+ avaliações</option>
+                            <option value="50">50+ avaliações</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="radar-ordenacao">Ordenar por</label>
+                        <select id="radar-ordenacao" name="ordenacao">
+                            <option value="GOOGLE">Ordem do Google</option>
+                            <option value="NOTA_DESC">Maior nota</option>
+                            <option value="AVALIACOES_DESC">Mais avaliações</option>
+                        </select>
+                    </div>
+
+                    <div class="radar-checkbox-field">
+                        <input id="radar-ocultar-triados" name="ocultarTriados" type="checkbox" checked>
+                        <label for="radar-ocultar-triados">Ocultar já importados e descartados</label>
+                    </div>
+                </div>
+            </fieldset>
+        </section>
+
+        <!-- Organismo 3: Feed de resultados e paginação sob demanda -->
+        <section id="radar-resultados" class="card stack-md" aria-labelledby="radar-resultados-heading">
+            <div class="card-header">
+                <div>
+                    <h2 id="radar-resultados-heading" class="card-title">Resultados do Radar</h2>
+                    <p id="radar-resumo-pagina" class="card-subtitle" aria-live="polite">
+                        Faça uma busca por nicho e cidade para descobrir potenciais clientes sem website próprio.
+                    </p>
+                </div>
+            </div>
+
+            <ul id="radar-lista" class="entity-list" aria-label="Lista de possíveis leads encontrados pelo Radar">
+                <li class="empty-state">Nenhuma busca executada nesta sessão ainda.</li>
+            </ul>
+
+            <div class="radar-resultados-footer">
+                <button id="radar-carregar-mais" type="button" class="btn btn-secondary" hidden>
+                    Buscar mais resultados (+1 req)
+                </button>
+                <p class="radar-attribution muted">Dados fornecidos via Google Maps.</p>
+            </div>
+        </section>
+    </div>
+
+    <!-- Modal nativo de importação para Leads (Modern Web Guidance) -->
+    <dialog id="radar-import-dialog"
+            class="app-dialog radar-import-dialog"
+            closedby="any"
+            aria-labelledby="radar-import-title">
+        <div class="dialog-inner">
+            <div class="row-between">
+                <h1 id="radar-import-title" class="dialog-title">Importar para Leads</h1>
+                <button id="radar-import-close" type="button" class="btn btn-ghost btn-icon" aria-label="Fechar janela">
+                    <th:block th:replace="~{fragments/atoms/icon :: svg('close')}"></th:block>
+                </button>
+            </div>
+
+            <div id="radar-import-duplicata" class="alert-banner alert-warning" hidden></div>
+            <div id="radar-import-sem-tel-aviso" class="alert-banner alert-info" hidden>
+                Este negócio não possui telefone cadastrado no Google. Informe um telefone de contato antes de salvar em Leads.
+            </div>
+            <div id="radar-import-erro" class="alert-banner alert-danger" aria-live="polite" hidden></div>
+
+            <form id="radar-import-form" class="stack-md" aria-labelledby="radar-import-title" novalidate>
+                <input id="radar-import-place-id" name="placeId" type="hidden">
+
+                <div class="field">
+                    <label for="radar-import-nome">Nome <span aria-hidden="true">*</span></label>
+                    <input id="radar-import-nome"
+                           name="nome"
+                           type="text"
+                           maxlength="200"
+                           required
+                           data-error="err-ri-nome">
+                    <span id="err-ri-nome" class="field-error">Informe o nome do lead.</span>
+                </div>
+
+                <div class="field">
+                    <label for="radar-import-telefone">Telefone <span aria-hidden="true">*</span></label>
+                    <input id="radar-import-telefone"
+                           name="telefone"
+                           type="tel"
+                           maxlength="60"
+                           autocomplete="tel"
+                           placeholder="(41) 99999-9999"
+                           required
+                           data-error="err-ri-tel">
+                    <span id="err-ri-tel" class="field-error">Informe o telefone do lead.</span>
+                </div>
+
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="radar-import-dev">Orçamento desenvolvimento (R$) <span aria-hidden="true">*</span></label>
+                        <input id="radar-import-dev"
+                               name="orcamentoDesenvolvimento"
+                               type="number"
+                               min="0"
+                               step="0.01"
+                               value="0.00"
+                               required
+                               data-error="err-ri-dev">
+                        <span id="err-ri-dev" class="field-error">Informe um valor válido (0 ou maior).</span>
+                    </div>
+
+                    <div class="field">
+                        <label for="radar-import-man">Orçamento manutenção (R$) <span aria-hidden="true">*</span></label>
+                        <input id="radar-import-man"
+                               name="orcamentoManutencaoHospedagem"
+                               type="number"
+                               min="0"
+                               step="0.01"
+                               value="0.00"
+                               required
+                               data-error="err-ri-man">
+                        <span id="err-ri-man" class="field-error">Informe um valor válido (0 ou maior).</span>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="radar-import-nivel">Probabilidade de fechamento</label>
+                    <select id="radar-import-nivel" name="nivelFechamento">
+                        <option value="">Não definido</option>
+                        <option value="MUITO_DISTANTE">Muito distante</option>
+                        <option value="POUCO_PROVAVEL">Pouco provável</option>
+                        <option value="EM_NEGOCIACAO">Em negociação</option>
+                        <option value="MUITO_PROVAVEL">Muito provável</option>
+                        <option value="CERTEZA_100">100% de certeza</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="radar-import-obs">Observações</label>
+                    <textarea id="radar-import-obs" name="observacoes" rows="5" maxlength="5000"></textarea>
+                </div>
+
+                <div class="dialog-actions">
+                    <button id="radar-import-cancelar" type="button" class="btn btn-secondary">Cancelar</button>
+                    <button id="radar-import-salvar" type="submit" class="btn btn-primary">Salvar em Leads</button>
+                </div>
+            </form>
+        </div>
+    </dialog>
+</th:block>
+
+<th:block th:fragment="pageScripts">
+    <script defer th:src="@{/js/pages/radar-logic.js(v=1)}"></script>
+    <script defer th:src="@{/js/pages/radar-page.js(v=1)}"></script>
+</th:block>
+</body>
+</html>

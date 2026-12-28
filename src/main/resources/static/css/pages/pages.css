@@ -249,4 +249,172 @@
       display: none;
     }
   }
+
+  /* Radar */
+  .radar-quota-card {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .radar-quota-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-4);
+    flex-wrap: wrap;
+  }
+
+  .radar-quota-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+  }
+
+  .radar-quota-counter {
+    font-size: var(--text-xl);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+  }
+
+  .radar-progress-wrap {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .radar-progress {
+    flex: 1 1 auto;
+    block-size: 10px;
+    border: none;
+    border-radius: var(--radius-pill);
+    overflow: hidden;
+    background-color: var(--surface-subtle);
+    accent-color: var(--accent-primary);
+  }
+
+  .radar-progress.is-warning {
+    accent-color: var(--status-warning-text);
+  }
+
+  .radar-progress.is-danger {
+    accent-color: var(--danger-solid);
+  }
+
+  .radar-quota-footer {
+    padding-block-start: var(--space-2);
+    border-top: 1px solid var(--border-subtle);
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .radar-busca-acoes {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .radar-filtros-locais {
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: var(--space-4);
+    background-color: var(--surface-subtle);
+  }
+
+  .radar-filtros-legend {
+    padding: 0 var(--space-2);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+  }
+
+  .radar-filtros-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+    gap: var(--space-3);
+    align-items: end;
+  }
+
+  @media (max-width: 960px) {
+    .radar-filtros-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 600px) {
+    .radar-filtros-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .radar-quota-meta {
+      align-items: flex-start;
+    }
+  }
+
+  .radar-checkbox-field {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-block-size: 42px;
+    font-size: var(--text-sm);
+    color: var(--text-primary);
+  }
+
+  .radar-checkbox-field input[type="checkbox"] {
+    inline-size: 18px;
+    block-size: 18px;
+    cursor: pointer;
+  }
+
+  .radar-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-3);
+    flex-wrap: wrap;
+  }
+
+  .radar-card-badges {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+  }
+
+  .radar-card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+  }
+
+  .radar-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding-block-start: var(--space-2);
+  }
+
+  .radar-resultados-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    flex-wrap: wrap;
+    padding-block-start: var(--space-2);
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .radar-attribution {
+    font-size: var(--text-xs);
+    margin-inline-start: auto;
+  }
+
+  dialog.radar-import-dialog {
+    width: min(560px, calc(100vw - 32px));
+  }
 }

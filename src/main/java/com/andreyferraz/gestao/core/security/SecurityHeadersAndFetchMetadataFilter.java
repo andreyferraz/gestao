@@ -109,6 +109,7 @@ public class SecurityHeadersAndFetchMetadataFilter extends OncePerRequestFilter 
 				|| path.startsWith("/movimentacoes")
 				|| path.startsWith("/relatorios")
 				|| path.startsWith("/resumo")
+				|| path.startsWith("/radar")
 				|| path.startsWith("/auditoria")
 				|| path.startsWith("/seguranca");
 	}

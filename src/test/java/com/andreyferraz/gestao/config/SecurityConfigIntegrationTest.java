@@ -67,10 +67,14 @@ class SecurityConfigIntegrationTest {
 	@Test
 	void rotasPrivadas_devemNegarRoleUserEExigirRoleAdminComHeadersDeSeguranca() throws Exception {
 		for (String rota : List.of("/clientes/dashboard", "/vendedores/dashboard", "/leads",
-				"/chamados", "/resumo", "/auditoria", "/dashboard")) {
+				"/chamados", "/resumo", "/radar/status", "/auditoria", "/dashboard")) {
 			mockMvc.perform(get(rota).with(user("normal").roles("USER")))
 					.andExpect(status().isForbidden());
 		}
+
+		mockMvc.perform(get("/radar/status").with(user("admin").roles("ADMIN")))
+				.andExpect(status().isOk())
+				.andExpect(header().string("Cache-Control", "no-store, max-age=0"));
 
 		mockMvc.perform(get("/clientes/dashboard").with(user("admin").roles("ADMIN")))
 				.andExpect(status().isOk())
