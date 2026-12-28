@@ -47,6 +47,8 @@ backups/
 ### Artefatos locais sensíveis ###
 .cookies.txt
 .login.html
+.env
+.env.local
 
 ### Uploads locais ###
 /uploads/
