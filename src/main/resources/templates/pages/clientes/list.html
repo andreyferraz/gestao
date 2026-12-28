@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{templates/app-shell :: layout('Clientes', 'clientes', ~{::content}, ~{::topbarActions}, null, ~{::pageScripts})}">
+<body>
+<th:block th:fragment="topbarActions">
+    <th:block th:replace="~{fragments/atoms/controls :: linkButton(@{/painel/clientes/novo}, 'Novo cliente', 'primary', 'plus')}"></th:block>
+</th:block>
+
+<th:block th:fragment="content">
+    <div id="dominios-alerta" class="alert-banner alert-warning" aria-live="polite" hidden></div>
+
+    <section class="card stack-md">
+        <div class="row-between">
+            <th:block th:replace="~{fragments/molecules/molecules :: searchBar('cliente-busca', 'Buscar clientes', 'Buscar por nome, contato, domínio ou cidade...')}"></th:block>
+
+            <div class="filter-pills" role="group" aria-label="Filtrar por status">
+                <button type="button" class="filter-pill" data-status-filter="TODOS" aria-pressed="true">Todos</button>
+                <button type="button" class="filter-pill" data-status-filter="ATIVOS" aria-pressed="false">Ativos</button>
+                <button type="button" class="filter-pill" data-status-filter="INATIVOS" aria-pressed="false">Inativos</button>
+            </div>
+        </div>
+
+        <p id="clientes-feedback" class="muted" aria-live="polite">Carregando clientes...</p>
+
+        <div class="table-wrap">
+            <table class="data-table">
+                <caption class="visually-hidden">Lista de clientes cadastrados</caption>
+                <thead>
+                <tr>
+                    <th scope="col">Cliente</th>
+                    <th scope="col">Domínio</th>
+                    <th scope="col">Cidade</th>
+                    <th scope="col">Vendedor</th>
+                    <th scope="col">Mensalidade</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Ações</th>
+                </tr>
+                </thead>
+                <tbody id="clientes-tbody"></tbody>
+            </table>
+        </div>
+
+        <th:block th:replace="~{fragments/molecules/molecules :: pagination('clientes-paginacao', 'Paginação de clientes')}"></th:block>
+    </section>
+</th:block>
+
+<th:block th:fragment="pageScripts">
+    <script defer th:src="@{/js/paginacao.js(v=2)}"></script>
+    <script defer th:src="@{/js/pages/clientes-list-page.js(v=1)}"></script>
+</th:block>
+</body>
+</html>

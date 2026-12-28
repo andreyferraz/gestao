@@ -39,6 +39,14 @@ src/main/resources/application-secret.properties
 
 ### Banco local ###
 gestao.db
+*.db
+*.db-wal
+*.db-shm
+backups/
+
+### Artefatos locais sensíveis ###
+.cookies.txt
+.login.html
 
 ### Uploads locais ###
 /uploads/

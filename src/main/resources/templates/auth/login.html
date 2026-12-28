@@ -1,60 +1,73 @@
 <!DOCTYPE html>
-<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login | Gestão</title>
-    <link rel="stylesheet" th:href="@{/css/app.css}">
-</head>
-<body class="login-page">
-<div class="login-shell">
-    <section class="login-branding" aria-hidden="true">
-        <div class="orb orb-1"></div>
-        <div class="orb orb-2"></div>
-        <p class="eyebrow">GESTÃO</p>
-        <h2>Organize clientes, financeiro e relatórios em um unico painel.</h2>
-        <p class="brand-copy">Login seguro com Spring Security e dados em SQLite.</p>
-    </section>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{templates/auth-shell :: layout('Entrar', ~{::content}, ~{::pageScripts})}">
+<body>
+<th:block th:fragment="content">
+    <header class="auth-header">
+        <div class="row-between">
+            <span class="brand-mark">
+                <span class="brand-dot" aria-hidden="true">G</span>
+                <span>Gestão</span>
+            </span>
+            <th:block th:replace="~{fragments/molecules/molecules :: themeToggle}"></th:block>
+        </div>
+        <h1>Entrar no painel</h1>
+        <p class="muted">Acesso administrativo protegido com sessão segura e 2FA.</p>
+    </header>
 
-    <section class="card">
-        <h1>Entrar</h1>
-        <p class="sub">Use seu usuário para acessar o painel administrativo.</p>
+    <div class="alert-banner alert-danger" role="alert" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+    <div class="alert-banner alert-success" role="status" th:if="${successMessage}" th:text="${successMessage}"></div>
 
-        <div class="alert error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
-        <div class="alert success" th:if="${successMessage}" th:text="${successMessage}"></div>
+    <form id="login-form" class="stack-md" method="post" th:action="@{/login}" novalidate>
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
 
-        <form id="login-form" method="post" action="/login" th:action="@{/login}" novalidate>
-            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
-            <div class="field">
-                <label for="username">Usuário</label>
-                <input id="username" name="username" type="text" autocomplete="username" required>
-                <small class="hint">Informe seu nome de usuário.</small>
+        <div class="field">
+            <label for="username">Usuário</label>
+            <input id="username"
+                   name="username"
+                   type="text"
+                   autocomplete="username"
+                   autocorrect="off"
+                   autocapitalize="none"
+                   spellcheck="false"
+                   required
+                   autofocus
+                   data-error="username-error">
+            <span id="username-error" class="field-error">Informe seu usuário.</span>
+        </div>
+
+        <div class="field">
+            <label for="password">Senha</label>
+            <div class="password-wrap">
+                <input id="password"
+                       name="password"
+                       type="password"
+                       autocomplete="current-password"
+                       required
+                       data-error="password-error">
+                <button class="toggle-password" type="button" aria-label="Mostrar senha" aria-pressed="false" hidden>
+                    <svg class="icon-show" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M2 12s3.8-6 10-6 10 6 10 6-3.8 6-10 6-10-6-10-6z"/>
+                        <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                    <svg class="icon-hide" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M3 3l18 18"/>
+                        <path d="M10.6 6.3c.5-.2.9-.3 1.4-.3 6.2 0 10 6 10 6-.8 1.2-1.7 2.2-2.8 3.1"/>
+                        <path d="M14.9 14.9a3 3 0 0 1-4.2-4.2"/>
+                        <path d="M7.1 7.1C4.2 8.7 2 12 2 12s3.8 6 10 6c1.3 0 2.5-.2 3.6-.6"/>
+                    </svg>
+                </button>
             </div>
+            <span id="password-error" class="field-error">Informe sua senha.</span>
+            <span id="caps-lock-warning" class="field-hint" hidden>Caps Lock ativado.</span>
+        </div>
 
-            <div class="field">
-                <label for="password">Senha</label>
-                <div class="password-wrap">
-                    <input id="password" name="password" type="password" autocomplete="current-password" required>
-                    <button class="toggle-password" type="button" aria-label="Mostrar senha" hidden>
-                        <svg class="icon-show" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                            <path d="M2 12s3.8-6 10-6 10 6 10 6-3.8 6-10 6-10-6-10-6z"/>
-                            <circle cx="12" cy="12" r="3"/>
-                        </svg>
-                        <svg class="icon-hide" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                            <path d="M3 3l18 18"/>
-                            <path d="M10.6 6.3c.5-.2.9-.3 1.4-.3 6.2 0 10 6 10 6-.8 1.2-1.7 2.2-2.8 3.1"/>
-                            <path d="M14.9 14.9a3 3 0 0 1-4.2-4.2"/>
-                            <path d="M7.1 7.1C4.2 8.7 2 12 2 12s3.8 6 10 6c1.3 0 2.5-.2 3.6-.6"/>
-                        </svg>
-                    </button>
-                </div>
-                <small id="caps-lock-warning" class="hint warning" hidden>Caps Lock ativado.</small>
-            </div>
+        <button id="submit-login" type="submit" class="btn btn-primary">Acessar painel</button>
+    </form>
+</th:block>
 
-            <button id="submit-login" type="submit">Acessar Dashboard</button>
-        </form>
-    </section>
-</div>
-<script src="/js/login.js" th:src="@{/js/login.js}"></script>
+<th:block th:fragment="pageScripts">
+    <script defer th:src="@{/js/login.js}"></script>
+</th:block>
 </body>
 </html>

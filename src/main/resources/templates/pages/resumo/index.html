@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{templates/app-shell :: layout('Resumo', 'resumo', ~{::content}, ~{::topbarActions}, null, ~{::pageScripts})}">
+<body>
+<th:block th:fragment="topbarActions">
+    <th:block th:replace="~{fragments/atoms/controls :: linkButton(@{/painel/clientes/novo}, 'Novo cliente', 'primary', 'plus')}"></th:block>
+</th:block>
+
+<th:block th:fragment="content">
+    <p id="resumo-feedback" class="muted" aria-live="polite"></p>
+
+    <section class="kpi-grid" aria-label="Indicadores principais">
+        <th:block th:replace="~{fragments/molecules/molecules :: kpiCard('Total de Clientes', 'kpi-clientes', '0')}"></th:block>
+        <th:block th:replace="~{fragments/molecules/molecules :: kpiCard('Receita Mensal Ativa', 'kpi-receita', 'R$ 0,00')}"></th:block>
+        <th:block th:replace="~{fragments/molecules/molecules :: kpiCard('Clientes Ativos', 'kpi-dominios', '0')}"></th:block>
+    </section>
+
+    <div class="resumo-grid">
+        <section class="card">
+            <div class="card-header">
+                <div>
+                    <h2 class="card-title">Clientes ativos por valor mensal</h2>
+                    <p class="card-subtitle">Distribuição da receita recorrente.</p>
+                </div>
+            </div>
+            <div class="resumo-grafico-wrap">
+                <canvas id="resumo-grafico" role="img" aria-label="Distribuição de clientes ativos por valor mensal"></canvas>
+                <p id="resumo-grafico-estado" class="resumo-vazio"></p>
+            </div>
+            <ul id="resumo-grafico-legenda" class="resumo-legenda"></ul>
+        </section>
+
+        <section class="card">
+            <div class="card-header">
+                <div>
+                    <h2 class="card-title">Clientes por cidade</h2>
+                    <p class="card-subtitle">Concentração geográfica da carteira.</p>
+                </div>
+            </div>
+            <div class="resumo-grafico-wrap">
+                <canvas id="resumo-grafico-cidades" role="img" aria-label="Distribuição de clientes por cidades"></canvas>
+                <p id="resumo-grafico-cidades-estado" class="resumo-vazio"></p>
+            </div>
+            <ul id="resumo-grafico-cidades-legenda" class="resumo-legenda"></ul>
+        </section>
+
+        <section class="card">
+            <div class="card-header">
+                <div>
+                    <h2 class="card-title">Últimos clientes cadastrados</h2>
+                </div>
+                <a th:href="@{/painel/clientes}" class="btn btn-ghost btn-sm">Ver todos</a>
+            </div>
+            <ul id="resumo-clientes-lista" class="resumo-lista"></ul>
+        </section>
+
+        <section class="card">
+            <div class="card-header">
+                <div>
+                    <h2 class="card-title">Últimos leads cadastrados</h2>
+                </div>
+                <a th:href="@{/painel/leads}" class="btn btn-ghost btn-sm">Ver todos</a>
+            </div>
+            <ul id="resumo-leads-lista" class="resumo-lista"></ul>
+        </section>
+    </div>
+</th:block>
+
+<th:block th:fragment="pageScripts">
+    <script defer th:src="@{/vendor/chartjs/chart.umd.min.js}"></script>
+    <script defer th:src="@{/js/resumo.js(v=3)}"></script>
+    <script defer th:src="@{/js/pages/resumo-page.js(v=1)}"></script>
+</th:block>
+</body>
+</html>

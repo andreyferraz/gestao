@@ -4,6 +4,8 @@ import java.net.URI;
 import java.util.List;
 import java.util.UUID;
 
+import jakarta.validation.Valid;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -26,8 +28,8 @@ public class FinanceiroController {
 	private final FinanceiroService financeiroService;
 
 	@PostMapping
-	public ResponseEntity<Movimentacao> criar(@RequestBody Movimentacao movimentacao) {
-		Movimentacao movimentacaoCriada = financeiroService.criar(movimentacao);
+	public ResponseEntity<Movimentacao> criar(@Valid @RequestBody MovimentacaoRequest request) {
+		Movimentacao movimentacaoCriada = financeiroService.criar(request.toEntity());
 		URI location = ServletUriComponentsBuilder
 				.fromCurrentRequest()
 				.path("/{id}")
@@ -55,8 +57,10 @@ public class FinanceiroController {
 	}
 
 	@PutMapping("/{id}")
-	public ResponseEntity<Movimentacao> atualizar(@PathVariable UUID id, @RequestBody Movimentacao movimentacao) {
-		return ResponseEntity.ok(financeiroService.atualizar(id, movimentacao));
+	public ResponseEntity<Movimentacao> atualizar(
+			@PathVariable UUID id,
+			@Valid @RequestBody MovimentacaoRequest request) {
+		return ResponseEntity.ok(financeiroService.atualizar(id, request.toEntity()));
 	}
 
 	@DeleteMapping("/{id}")
@@ -64,5 +68,4 @@ public class FinanceiroController {
 		financeiroService.remover(id);
 		return ResponseEntity.noContent().build();
 	}
-
 }

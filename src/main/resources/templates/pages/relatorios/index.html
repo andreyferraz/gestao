@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{templates/app-shell :: layout('Relatórios', 'relatorios', ~{::content}, null, null, ~{::pageScripts})}">
+<body>
+<th:block th:fragment="content">
+    <section class="card stack-md">
+        <div class="row-between">
+            <div>
+                <h2 class="card-title">Relatórios Financeiros</h2>
+                <p class="card-subtitle">Consolidado mensal e anual calculado diretamente a partir das movimentações do backend.</p>
+            </div>
+            <div class="filter-pills" role="tablist" aria-label="Tipo de relatório">
+                <button id="modo-mensal" type="button" class="filter-pill" role="tab" aria-selected="true" aria-pressed="true">Mensal</button>
+                <button id="modo-anual" type="button" class="filter-pill" role="tab" aria-selected="false" aria-pressed="false">Anual</button>
+            </div>
+        </div>
+
+        <form id="filtro-mensal" class="row">
+            <div class="field">
+                <label for="relatorio-mes">Mês</label>
+                <select id="relatorio-mes">
+                    <option value="1">Janeiro</option>
+                    <option value="2">Fevereiro</option>
+                    <option value="3">Março</option>
+                    <option value="4">Abril</option>
+                    <option value="5">Maio</option>
+                    <option value="6">Junho</option>
+                    <option value="7">Julho</option>
+                    <option value="8">Agosto</option>
+                    <option value="9">Setembro</option>
+                    <option value="10">Outubro</option>
+                    <option value="11">Novembro</option>
+                    <option value="12">Dezembro</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="relatorio-ano-mensal">Ano</label>
+                <input id="relatorio-ano-mensal" type="number" min="2000" max="2100" value="2026">
+            </div>
+            <button id="gerar-relatorio-mensal" type="submit" class="btn btn-primary">Gerar mensal</button>
+            <a id="abrir-pdf-mensal" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">Versão PDF / Impressão</a>
+        </form>
+
+        <form id="filtro-anual" class="row" hidden>
+            <div class="field">
+                <label for="relatorio-ano-anual">Ano</label>
+                <input id="relatorio-ano-anual" type="number" min="2000" max="2100" value="2026">
+            </div>
+            <button id="gerar-relatorio-anual" type="submit" class="btn btn-primary">Gerar anual</button>
+        </form>
+
+        <div id="relatorio-feedback" class="alert-banner alert-danger" aria-live="polite" hidden></div>
+    </section>
+
+    <section class="kpi-grid" aria-label="Resumo do período selecionado">
+        <th:block th:replace="~{fragments/molecules/molecules :: kpiCard('Entradas', 'rel-total-entradas', 'R$ 0,00')}"></th:block>
+        <th:block th:replace="~{fragments/molecules/molecules :: kpiCard('Saídas', 'rel-total-saidas', 'R$ 0,00')}"></th:block>
+        <th:block th:replace="~{fragments/molecules/molecules :: kpiCard('Saldo', 'rel-saldo', 'R$ 0,00')}"></th:block>
+    </section>
+
+    <section class="card stack-md">
+        <h2 id="relatorio-resultado-titulo" class="card-title">Detalhamento</h2>
+        <div id="report-preview"></div>
+    </section>
+</th:block>
+
+<th:block th:fragment="pageScripts">
+    <script defer th:src="@{/js/pages/relatorios-page.js(v=1)}"></script>
+</th:block>
+</body>
+</html>

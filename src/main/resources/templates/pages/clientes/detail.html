@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{templates/app-shell :: layout('Detalhes do Cliente', 'clientes', ~{::content}, ~{::topbarActions}, null, ~{::pageScripts})}">
+<body>
+<th:block th:fragment="topbarActions">
+    <a th:href="@{/painel/clientes}" class="btn btn-secondary">Voltar à lista</a>
+    <a th:href="@{/painel/clientes/{id}/editar(id=${clienteId})}" class="btn btn-primary">Editar cliente</a>
+    <button id="excluir-cliente-btn" type="button" class="btn btn-danger-outline" disabled>Excluir</button>
+</th:block>
+
+<th:block th:fragment="content">
+    <div id="cliente-detail-root" class="stack-lg" th:attr="data-cliente-id=${clienteId}">
+        <div id="detalhe-feedback" class="alert-banner alert-info" aria-live="polite" hidden></div>
+
+        <section class="card stack-md">
+            <div class="card-header">
+                <div>
+                    <h2 id="cliente-nome-heading" class="card-title">Carregando cliente...</h2>
+                    <p id="cliente-subtitulo" class="card-subtitle"></p>
+                </div>
+                <span id="cliente-status-badge" class="badge">...</span>
+            </div>
+
+            <dl id="cliente-dl" class="detail-dl"></dl>
+        </section>
+
+        <th:block th:replace="~{fragments/molecules/molecules :: secretRevealBox}"></th:block>
+
+        <section class="card stack-md">
+            <div class="card-header">
+                <div>
+                    <h2 class="card-title">Recibo de Serviço</h2>
+                    <p class="card-subtitle">Gere PDF ou compartilhe diretamente no WhatsApp do cliente.</p>
+                </div>
+                <div class="row">
+                    <button id="gerar-recibo-btn" type="button" class="btn btn-primary" disabled>Baixar recibo PDF</button>
+                    <button id="whatsapp-recibo-btn" type="button" class="btn btn-secondary" disabled>Compartilhar no WhatsApp</button>
+                </div>
+            </div>
+            <div id="recibo-preview" class="receipt-preview">
+                <p class="muted">O recibo será preenchido com os dados do cliente.</p>
+            </div>
+        </section>
+    </div>
+</th:block>
+
+<th:block th:fragment="pageScripts">
+    <script defer th:src="@{/vendor/jspdf/jspdf.umd.min.js}"></script>
+    <script defer th:src="@{/js/core/secret-reveal.js(v=1)}"></script>
+    <script defer th:src="@{/js/pages/cliente-detail-page.js(v=1)}"></script>
+</th:block>
+</body>
+</html>

@@ -1,7 +1,9 @@
-@import url("auth.css");
-@import url("home.css");
-@import url("relatorio.css");
+@layer reset, tokens, base, atoms, molecules, organisms, templates, pages, utilities;
 
-* {
-    box-sizing: border-box;
-}
+@import url("tokens/tokens.css");
+@import url("base/base.css");
+@import url("atoms/atoms.css");
+@import url("molecules/molecules.css");
+@import url("organisms/organisms.css");
+@import url("templates/templates.css");
+@import url("pages/pages.css");

@@ -20,7 +20,8 @@ import org.springframework.test.context.ActiveProfiles;
                 "spring.sql.init.mode=always",
                 "server.servlet.context-path=/gestao",
                 "server.forward-headers-strategy=framework",
-                "app.bootstrap.admin.password=senha-de-teste"
+                "app.bootstrap.admin.password=senha-de-teste",
+                "app.security.encryption.key=MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY="
         })
 @ActiveProfiles("prod")
 class ForwardedHeadersCorsIntegrationTest {
@@ -47,6 +48,6 @@ class ForwardedHeadersCorsIntegrationTest {
 
         assertThat(response.statusCode()).isEqualTo(401);
         assertThat(response.headers().firstValue("WWW-Authenticate"))
-                .contains("Basic realm=\"gestao\"");
+                .contains("Bearer realm=\"gestao\"");
     }
 }

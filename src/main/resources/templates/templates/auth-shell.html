@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:fragment="layout(pageTitle, content, pageScripts)">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
+    <script th:src="@{/js/core/theme-init.js}"></script>
+    <title th:text="${pageTitle} + ' | Gestão'">Autenticação | Gestão</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="auth-body">
+<main class="auth-card">
+    <th:block th:replace="${content}"></th:block>
+</main>
+<script defer th:src="@{/js/core/theme.js}"></script>
+<script defer th:src="@{/js/core/form-a11y.js}"></script>
+<th:block th:if="${pageScripts != null}">
+    <th:block th:replace="${pageScripts}"></th:block>
+</th:block>
+</body>
+</html>

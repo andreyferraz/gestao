@@ -31,4 +31,14 @@ public class Chamado {
 	private String descricaoProblema;
 
 	private Status status;
+
+	@Column("created_at")
+	private String createdAt;
+
+	@Column("resolved_at")
+	private String resolvedAt;
+
+	public Chamado(UUID id, UUID clienteId, String descricaoProblema, Status status) {
+		this(id, clienteId, descricaoProblema, status, null, null);
+	}
 }

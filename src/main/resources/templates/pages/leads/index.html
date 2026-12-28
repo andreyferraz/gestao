@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{templates/app-shell :: layout('Leads', 'leads', ~{::content}, null, null, ~{::pageScripts})}">
+<body>
+<th:block th:fragment="content">
+    <div class="lead-resumo-banner" aria-live="polite">
+        <div>
+            <span class="kpi-label">Receita potencial mensal (manutenção/hospedagem)</span>
+            <p class="muted">Soma de todos os leads ativos no funil de pré-venda.</p>
+        </div>
+        <strong id="lead-total-manutencao">R$ 0,00</strong>
+    </div>
+
+    <div id="lead-feedback" class="alert-banner alert-info" aria-live="polite" hidden></div>
+
+    <div class="split-layout">
+        <section class="card stack-md">
+            <div class="card-header">
+                <div>
+                    <h2 class="card-title">Funil de Leads</h2>
+                    <p class="card-subtitle">Filtre por probabilidade de fechamento ou busque por nome, telefone e observações.</p>
+                </div>
+            </div>
+
+            <div class="filter-pills" role="group" aria-label="Filtrar por probabilidade de fechamento">
+                <button type="button" class="filter-pill" data-lead-nivel="" aria-pressed="true">Todos</button>
+                <button type="button" class="filter-pill" data-lead-nivel="MUITO_DISTANTE" aria-pressed="false">
+                    <span class="dot dot-muito-distante" aria-hidden="true"></span> Muito distante
+                </button>
+                <button type="button" class="filter-pill" data-lead-nivel="POUCO_PROVAVEL" aria-pressed="false">
+                    <span class="dot dot-pouco-provavel" aria-hidden="true"></span> Pouco provável
+                </button>
+                <button type="button" class="filter-pill" data-lead-nivel="EM_NEGOCIACAO" aria-pressed="false">
+                    <span class="dot dot-em-negociacao" aria-hidden="true"></span> Em negociação
+                </button>
+                <button type="button" class="filter-pill" data-lead-nivel="MUITO_PROVAVEL" aria-pressed="false">
+                    <span class="dot dot-muito-provavel" aria-hidden="true"></span> Muito provável
+                </button>
+                <button type="button" class="filter-pill" data-lead-nivel="CERTEZA_100" aria-pressed="false">
+                    <span class="dot dot-certeza-100" aria-hidden="true"></span> 100% de certeza
+                </button>
+            </div>
+
+            <th:block th:replace="~{fragments/molecules/molecules :: searchBar('lead-busca', 'Buscar leads', 'Pesquisar por nome, telefone ou observações...')}"></th:block>
+
+            <ul id="leads-lista" class="entity-list" aria-label="Lista de leads cadastrados"></ul>
+            <th:block th:replace="~{fragments/molecules/molecules :: pagination('leads-paginacao', 'Paginação de leads')}"></th:block>
+        </section>
+
+        <section class="card stack-md">
+            <div class="card-header">
+                <div>
+                    <h2 id="lead-form-titulo" class="card-title">Novo lead</h2>
+                    <p id="lead-modo" class="card-subtitle">Cadastre novas oportunidades de pré-venda.</p>
+                </div>
+            </div>
+
+            <form id="lead-form" class="stack-md" novalidate>
+                <div class="field">
+                    <label for="lead-nome">Nome *</label>
+                    <input id="lead-nome" type="text" placeholder="Ex.: Maria Souza" required data-error="err-l-nome">
+                    <span id="err-l-nome" class="field-error">Informe o nome do lead.</span>
+                </div>
+
+                <div class="field">
+                    <label for="lead-telefone">Telefone *</label>
+                    <input id="lead-telefone" type="tel" placeholder="(11) 91234-5678" required data-error="err-l-tel">
+                    <span id="err-l-tel" class="field-error">Informe o telefone do lead.</span>
+                </div>
+
+                <div class="field">
+                    <label for="lead-orcamento-dev">Orçamento desenvolvimento (R$) *</label>
+                    <input id="lead-orcamento-dev" type="number" min="0" step="0.01" placeholder="3500.00" required data-error="err-l-dev">
+                    <span id="err-l-dev" class="field-error">Informe o orçamento de desenvolvimento.</span>
+                </div>
+
+                <div class="field">
+                    <label for="lead-orcamento-manutencao">Orçamento manutenção/hospedagem (R$) *</label>
+                    <input id="lead-orcamento-manutencao" type="number" min="0" step="0.01" placeholder="450.00" required data-error="err-l-man">
+                    <span id="err-l-man" class="field-error">Informe o orçamento de manutenção.</span>
+                </div>
+
+                <div class="field">
+                    <label for="lead-nivel">Probabilidade de fechamento</label>
+                    <select id="lead-nivel">
+                        <option value="">Não definido</option>
+                        <option value="MUITO_DISTANTE">Muito distante</option>
+                        <option value="POUCO_PROVAVEL">Pouco provável</option>
+                        <option value="EM_NEGOCIACAO">Em negociação</option>
+                        <option value="MUITO_PROVAVEL">Muito provável</option>
+                        <option value="CERTEZA_100">100% de certeza</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="lead-observacoes">Observações</label>
+                    <textarea id="lead-observacoes" rows="4" placeholder="Escopo, prazos, requisitos..."></textarea>
+                </div>
+
+                <div class="row">
+                    <button id="lead-salvar" type="submit" class="btn btn-primary">Salvar lead</button>
+                    <button id="lead-cancelar" type="button" class="btn btn-secondary" hidden>Cancelar edição</button>
+                </div>
+            </form>
+        </section>
+    </div>
+</th:block>
+
+<th:block th:fragment="pageScripts">
+    <script defer th:src="@{/js/paginacao.js(v=2)}"></script>
+    <script defer th:src="@{/js/pages/leads-page.js(v=1)}"></script>
+</th:block>
+</body>
+</html>

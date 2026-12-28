@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{templates/app-shell :: layout('Segurança', 'seguranca', ~{::content}, null, null, ~{::pageScripts})}">
+<body>
+<th:block th:fragment="content">
+    <div id="seguranca-root" class="stack-lg" th:attr="data-forced-setup=${forcedSetup}">
+        <div class="alert-banner alert-warning" role="alert" th:if="${forcedSetup}">
+            <strong>Configuração obrigatória de 2FA:</strong> ative a autenticação em duas etapas abaixo e guarde seus códigos de recuperação para liberar o acesso completo ao painel.
+        </div>
+
+        <div id="seguranca-feedback" class="alert-banner alert-info" aria-live="polite" hidden></div>
+
+        <!-- Seção 2FA / TOTP -->
+        <section class="card stack-md">
+            <div class="row-between">
+                <div>
+                    <h2 class="card-title">Autenticação em Duas Etapas (2FA / TOTP)</h2>
+                    <p class="card-subtitle">Protege o login administrativo com código temporário (RFC 6238) e códigos de recuperação únicos.</p>
+                </div>
+                <span id="totp-status-badge" class="badge">Carregando...</span>
+            </div>
+
+            <p id="totp-recovery-count" class="muted"></p>
+
+            <div class="row">
+                <button id="totp-iniciar-btn" type="button" class="btn btn-primary">Configurar / Rotacionar 2FA</button>
+                <button id="totp-regenerar-codes-btn" type="button" class="btn btn-secondary" hidden>Regenerar códigos de recuperação</button>
+            </div>
+
+            <div id="totp-setup-panel" class="stack-md" hidden>
+                <p class="muted">Escaneie o QR Code gerado localmente no navegador (nenhum segredo é enviado a serviços externos) ou copie a chave Base32 manualmente no seu app autenticador:</p>
+                <div class="row">
+                    <div id="totp-qr-container" class="qr-container" aria-label="QR Code para configuração de 2FA"></div>
+                    <div class="stack-sm">
+                        <span class="kpi-label">Chave manual (Base32)</span>
+                        <code id="totp-secret-text" class="mono"></code>
+                        <button id="totp-copy-secret-btn" type="button" class="btn btn-secondary btn-sm">Copiar chave</button>
+                    </div>
+                </div>
+
+                <form id="totp-confirm-form" class="row">
+                    <div class="field">
+                        <label for="totp-confirm-code">Código de 6 dígitos gerado pelo app</label>
+                        <input id="totp-confirm-code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required>
+                    </div>
+                    <button id="totp-confirm-btn" type="submit" class="btn btn-primary">Confirmar e ativar 2FA</button>
+                </form>
+            </div>
+
+            <div id="recovery-codes-panel" class="alert-banner alert-warning stack-sm" hidden>
+                <strong>Guarde estes códigos de recuperação em local seguro (exibidos uma única vez):</strong>
+                <ul id="recovery-codes-list" class="recovery-grid"></ul>
+            </div>
+        </section>
+
+        <!-- Seção Bearer API Tokens para /api/projetos -->
+        <section id="api-tokens-section" class="card stack-md" th:if="${!forcedSetup}">
+            <div class="card-header">
+                <div>
+                    <h2 class="card-title">API Tokens — Escrita em /api/projetos</h2>
+                    <p class="card-subtitle">Tokens dedicados com escopo isolado (ROLE_API_PROJETOS). Não dão acesso a clientes, credenciais ou ao painel.</p>
+                </div>
+            </div>
+
+            <form id="api-token-form" class="row">
+                <div class="field">
+                    <label for="api-token-nome">Nome identificador do token</label>
+                    <input id="api-token-nome" type="text" placeholder="Ex.: Script Deploy Portfólio" maxlength="80" required>
+                </div>
+                <button id="api-token-criar-btn" type="submit" class="btn btn-primary">Gerar novo token</button>
+            </form>
+
+            <div id="api-token-created-panel" class="alert-banner alert-success stack-sm" hidden>
+                <strong>Copie o Bearer Token agora (ele não será exibido novamente):</strong>
+                <div class="row">
+                    <code id="api-token-raw" class="mono"></code>
+                    <button id="api-token-copy-btn" type="button" class="btn btn-secondary btn-sm">Copiar token</button>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table class="data-table">
+                    <caption class="visually-hidden">Tokens de API cadastrados</caption>
+                    <thead>
+                    <tr>
+                        <th scope="col">Nome</th>
+                        <th scope="col">Prefixo</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Último uso</th>
+                        <th scope="col">Ações</th>
+                    </tr>
+                    </thead>
+                    <tbody id="api-tokens-tbody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Seção Trilha de Auditoria -->
+        <section id="auditoria-section" class="card stack-md" th:if="${!forcedSetup}">
+            <div class="row-between">
+                <div>
+                    <h2 class="card-title">Trilha de Auditoria Recente</h2>
+                    <p class="card-subtitle">Registra logins, 2FA, revelação de informações úteis e alterações críticas (sem armazenar segredos).</p>
+                </div>
+                <button id="auditoria-refresh-btn" type="button" class="btn btn-secondary btn-sm">Atualizar</button>
+            </div>
+
+            <div class="table-wrap">
+                <table class="data-table">
+                    <caption class="visually-hidden">Eventos recentes de auditoria</caption>
+                    <thead>
+                    <tr>
+                        <th scope="col">Data/Hora</th>
+                        <th scope="col">Evento</th>
+                        <th scope="col">Usuário</th>
+                        <th scope="col">IP</th>
+                        <th scope="col">Detalhes</th>
+                    </tr>
+                    </thead>
+                    <tbody id="auditoria-tbody"></tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</th:block>
+
+<th:block th:fragment="pageScripts">
+    <script defer th:src="@{/vendor/qrcode/qrcode.min.js}"></script>
+    <script defer th:src="@{/js/pages/seguranca-page.js(v=1)}"></script>
+</th:block>
+</body>
+</html>

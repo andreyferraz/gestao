@@ -1,0 +1,252 @@
+@layer pages {
+  /* Resumo */
+  .resumo-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+
+  @media (max-width: 820px) {
+    .resumo-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .resumo-grafico-wrap {
+    position: relative;
+    max-inline-size: 260px;
+    margin: var(--space-3) auto;
+    min-block-size: 160px;
+    display: grid;
+    place-items: center;
+  }
+
+  .resumo-legenda,
+  .resumo-lista {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+    font-size: var(--text-sm);
+  }
+
+  .resumo-lista li,
+  .resumo-legenda li {
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    background-color: var(--surface-subtle);
+    color: var(--text-secondary);
+  }
+
+  .resumo-vazio {
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+    text-align: center;
+  }
+
+  /* Split layout for CRUD pages (list + form) */
+  .split-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.9fr);
+    gap: var(--space-5);
+    align-items: start;
+  }
+
+  @media (max-width: 1024px) {
+    .split-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Entity cards list */
+  .entity-list {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .entity-card {
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    background-color: var(--surface-panel);
+    padding: var(--space-4);
+    display: grid;
+    gap: var(--space-2);
+    transition: border-color 120ms ease, background-color 120ms ease;
+  }
+
+  .entity-card:hover {
+    border-color: var(--border-strong);
+  }
+
+  /* Leads highlight banner */
+  .lead-resumo-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--accent-border);
+    background-color: var(--accent-soft);
+  }
+
+  .lead-resumo-banner strong {
+    font-size: var(--text-xl);
+    color: var(--accent-text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Projetos Quill dark/light adaptation */
+  .projeto-editor-container {
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+
+  .projeto-editor-container .ql-toolbar.ql-snow {
+    border-color: var(--border-strong);
+    background-color: var(--surface-subtle);
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
+  }
+
+  .projeto-editor-container .ql-container.ql-snow {
+    border-color: var(--border-strong);
+    background-color: var(--surface-panel);
+    color: var(--text-primary);
+    min-block-size: 150px;
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    border-radius: 0 0 var(--radius-md) var(--radius-md);
+  }
+
+  .projeto-editor-container .ql-snow .ql-stroke {
+    stroke: var(--text-secondary);
+  }
+
+  .projeto-editor-container .ql-snow .ql-fill {
+    fill: var(--text-secondary);
+  }
+
+  .projeto-editor-container .ql-snow .ql-picker {
+    color: var(--text-secondary);
+  }
+
+  .projeto-editor-container .ql-snow .ql-picker-options {
+    background-color: var(--surface-panel);
+    border-color: var(--border-strong);
+  }
+
+  .projeto-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    background-color: var(--surface-panel);
+  }
+
+  .projeto-item-titulo {
+    font-weight: 600;
+    font-size: var(--text-sm);
+  }
+
+  .projeto-item-acoes {
+    display: flex;
+    gap: var(--space-2);
+  }
+
+  .projeto-editar,
+  .projeto-excluir {
+    min-block-size: 32px;
+    padding: 0 var(--space-3);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid var(--border-strong);
+    background-color: var(--surface-panel);
+    color: var(--text-primary);
+  }
+
+  .projeto-excluir {
+    color: var(--status-danger-text);
+    border-color: var(--status-danger-border);
+  }
+
+  /* Seguranca (QR + Recovery codes) */
+  .qr-container {
+    background-color: #ffffff;
+    padding: 12px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-subtle);
+    inline-size: fit-content;
+  }
+
+  .recovery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: var(--space-2);
+    list-style: none;
+    padding: 0;
+  }
+
+  .recovery-grid li {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background-color: var(--surface-subtle);
+    text-align: center;
+  }
+
+  /* Relatorio print page */
+  body.report-page {
+    background-color: #ffffff;
+    color: #09090b;
+    padding: var(--space-6);
+  }
+
+  .report-page .toolbar {
+    max-inline-size: 920px;
+    margin: 0 auto var(--space-4);
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .report-page .page {
+    max-inline-size: 920px;
+    margin: 0 auto;
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .report-page .summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+
+  .report-page table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-sm);
+  }
+
+  .report-page th,
+  .report-page td {
+    padding: 10px 12px;
+    border: 1px solid #e4e4e7;
+    text-align: left;
+  }
+
+  @media print {
+    .report-page .toolbar {
+      display: none;
+    }
+  }
+}

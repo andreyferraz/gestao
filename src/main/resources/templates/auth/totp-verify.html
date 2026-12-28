@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{templates/auth-shell :: layout('Verificação em 2 etapas', ~{::content}, null)}">
+<body>
+<th:block th:fragment="content">
+    <header class="auth-header">
+        <div class="row-between">
+            <span class="brand-mark">
+                <span class="brand-dot" aria-hidden="true">G</span>
+                <span>Gestão • 2FA</span>
+            </span>
+            <th:block th:replace="~{fragments/molecules/molecules :: themeToggle}"></th:block>
+        </div>
+        <h1>Verificação em 2 etapas</h1>
+        <p class="muted">Informe o código de 6 dígitos do aplicativo autenticador ou um código de recuperação de uso único.</p>
+    </header>
+
+    <div class="alert-banner alert-danger" role="alert" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+
+    <form id="totp-form" class="stack-md" method="post" th:action="@{/login/2fa}">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+        <div class="field">
+            <label for="totp-code">Código de verificação</label>
+            <span id="totp-hint" class="field-hint">Ex.: 123456 ou XXXX-XXXX-XXXX</span>
+            <input id="totp-code"
+                   name="code"
+                   type="text"
+                   inputmode="text"
+                   autocomplete="one-time-code"
+                   autocorrect="off"
+                   autocapitalize="characters"
+                   spellcheck="false"
+                   aria-describedby="totp-hint"
+                   required
+                   autofocus>
+        </div>
+        <button type="submit" class="btn btn-primary">Confirmar acesso</button>
+    </form>
+
+    <form method="post" th:action="@{/logout}">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+        <button type="submit" class="btn btn-secondary w-full">Voltar ao login</button>
+    </form>
+</th:block>
+</body>
+</html>

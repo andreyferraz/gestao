@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<span th:fragment="badge(text, variant)"
+      th:class="'badge' + (${variant} != null ? ' badge-' + ${variant} : '')"
+      th:text="${text}">Badge</span>
+
+<a th:fragment="linkButton(href, label, variant, iconName)"
+   th:href="${href}"
+   th:class="'btn ' + (${variant} != null ? 'btn-' + ${variant} : 'btn-primary')">
+    <th:block th:if="${iconName != null}">
+        <th:block th:replace="~{fragments/atoms/icon :: svg(${iconName})}"></th:block>
+    </th:block>
+    <span th:text="${label}">Ação</span>
+</a>
+</body>
+</html>

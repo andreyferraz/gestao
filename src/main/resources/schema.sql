@@ -36,7 +36,42 @@ CREATE TABLE IF NOT EXISTS usuarios (
 	username TEXT NOT NULL UNIQUE,
 	senha TEXT NOT NULL,
 	ativo INTEGER NOT NULL DEFAULT 1 CHECK (ativo IN (0, 1)),
-	role TEXT NOT NULL DEFAULT 'USER'
+	role TEXT NOT NULL DEFAULT 'USER',
+	totp_secret TEXT,
+	totp_enabled INTEGER NOT NULL DEFAULT 0 CHECK (totp_enabled IN (0, 1)),
+	last_totp_step INTEGER
+);
+
+CREATE TABLE IF NOT EXISTS usuario_recovery_code (
+	id TEXT PRIMARY KEY,
+	usuario_id TEXT NOT NULL,
+	code_hash TEXT NOT NULL,
+	used_at TEXT,
+	created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
+);
+
+CREATE TABLE IF NOT EXISTS api_token (
+	id TEXT PRIMARY KEY,
+	nome TEXT NOT NULL,
+	escopo TEXT NOT NULL,
+	token_prefix TEXT NOT NULL,
+	token_hash TEXT NOT NULL UNIQUE,
+	ativo INTEGER NOT NULL DEFAULT 1 CHECK (ativo IN (0, 1)),
+	created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	last_used_at TEXT,
+	revoked_at TEXT
+);
+
+CREATE TABLE IF NOT EXISTS auditoria (
+	id TEXT PRIMARY KEY,
+	evento TEXT NOT NULL,
+	usuario TEXT,
+	alvo_tipo TEXT,
+	alvo_id TEXT,
+	ip_origem TEXT,
+	detalhes TEXT,
+	created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS lead (
@@ -56,6 +91,8 @@ CREATE TABLE IF NOT EXISTS chamado (
 	cliente_id TEXT NOT NULL,
 	descricao_problema TEXT NOT NULL,
 	status TEXT NOT NULL CHECK (status IN ('ABERTO', 'RESOLVIDO')),
+	created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	resolved_at TEXT,
 	FOREIGN KEY (cliente_id) REFERENCES cliente(id)
 );
 

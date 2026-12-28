@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- KPI Card Molecule -->
+<article th:fragment="kpiCard(label, valueId, initialValue)" class="kpi-card">
+    <h2 class="kpi-label" th:text="${label}">Indicador</h2>
+    <p class="kpi-value" th:id="${valueId}" th:text="${initialValue}">0</p>
+</article>
+
+<!-- Search Bar Molecule -->
+<search th:fragment="searchBar(inputId, label, placeholder)">
+    <div class="search-bar">
+        <div class="search-input-wrap">
+            <label th:for="${inputId}" class="visually-hidden" th:text="${label}">Buscar</label>
+            <th:block th:replace="~{fragments/atoms/icon :: svg('search')}"></th:block>
+            <input th:id="${inputId}"
+                   type="search"
+                   th:placeholder="${placeholder}"
+                   autocomplete="off"
+                   spellcheck="false">
+        </div>
+    </div>
+</search>
+
+<!-- Secret Reveal Box Molecule -->
+<section th:fragment="secretRevealBox" class="secret-box" aria-labelledby="secret-box-heading">
+    <div class="secret-box-head">
+        <div class="row">
+            <th:block th:replace="~{fragments/atoms/icon :: svg('lock')}"></th:block>
+            <div>
+                <h3 id="secret-box-heading" class="card-title">Informações úteis e credenciais</h3>
+                <p id="secret-status" class="muted" aria-live="polite">
+                    Protegido com AES-256-GCM. Clique em Revelar para consultar.
+                </p>
+            </div>
+        </div>
+        <div class="row">
+            <button id="secret-toggle-btn" type="button" class="btn btn-secondary btn-sm" aria-pressed="false" disabled>
+                Revelar
+            </button>
+            <button id="secret-copy-btn" type="button" class="btn btn-ghost btn-sm" disabled>
+                Copiar
+            </button>
+        </div>
+    </div>
+    <pre id="secret-value" class="secret-value">••••••••••••••••</pre>
+</section>
+
+<!-- Theme Toggle Molecule -->
+<button th:fragment="themeToggle"
+        type="button"
+        class="btn btn-ghost"
+        data-theme-toggle
+        aria-pressed="false"
+        title="Alternar tema claro/escuro">
+    <th:block th:replace="~{fragments/atoms/icon :: svg('sun-moon')}"></th:block>
+    <span class="sidebar-label" data-theme-label>Alternar tema</span>
+</button>
+
+<!-- Global Confirmation Dialog Molecule -->
+<dialog th:fragment="confirmDialog"
+        id="global-confirm-dialog"
+        class="app-dialog"
+        closedby="any"
+        aria-labelledby="confirm-dialog-title">
+    <div class="dialog-inner">
+        <h1 id="confirm-dialog-title" class="dialog-title">Confirmar ação</h1>
+        <p id="confirm-dialog-message" class="muted"></p>
+        <form method="dialog" class="dialog-actions">
+            <button id="confirm-dialog-cancel" type="submit" value="cancel" class="btn btn-secondary" autofocus>
+                Cancelar
+            </button>
+            <button id="confirm-dialog-ok" type="submit" value="confirm" class="btn btn-danger">
+                Confirmar
+            </button>
+        </form>
+    </div>
+</dialog>
+
+<!-- Pagination Container Molecule -->
+<nav th:fragment="pagination(navId, ariaLabel)"
+     th:id="${navId}"
+     class="lista-paginacao"
+     th:aria-label="${ariaLabel}"
+     hidden></nav>
+</body>
+</html>

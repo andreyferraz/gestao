@@ -9,7 +9,7 @@ public record ClienteDashboardDto(
 		String contato,
 		String dominioAplicacao,
 		LocalDate dataVencimentoDominio,
-		String informacoesUteis,
+		boolean possuiInformacoesUteis,
 		String cidade,
 		UUID vendedorId,
 		String vendedorNome,

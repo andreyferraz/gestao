@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{templates/app-shell :: layout('Vendedores', 'vendedores', ~{::content}, null, null, ~{::pageScripts})}">
+<body>
+<th:block th:fragment="content">
+    <div id="vendedor-feedback" class="alert-banner alert-info" aria-live="polite" hidden></div>
+
+    <div class="split-layout">
+        <section class="card stack-md">
+            <div class="card-header">
+                <div>
+                    <h2 class="card-title">Vendedores cadastrados</h2>
+                    <p class="card-subtitle">Comissão de 20% liberada a partir de 5 clientes ativos.</p>
+                </div>
+            </div>
+            <ul id="vendedores-lista" class="entity-list" aria-label="Lista de vendedores"></ul>
+        </section>
+
+        <section class="card stack-md">
+            <div class="card-header">
+                <div>
+                    <h2 id="vendedor-form-titulo" class="card-title">Novo vendedor</h2>
+                    <p id="vendedor-modo" class="card-subtitle">Cadastre vendedores para vinculá-los aos clientes.</p>
+                </div>
+            </div>
+
+            <form id="vendedor-form" class="stack-md" novalidate>
+                <div class="field">
+                    <label for="vendedor-nome">Nome *</label>
+                    <input id="vendedor-nome" type="text" placeholder="Ex.: Ana Silva" required data-error="err-v-nome">
+                    <span id="err-v-nome" class="field-error">Informe o nome do vendedor.</span>
+                </div>
+
+                <div class="field">
+                    <label for="vendedor-telefone">Telefone *</label>
+                    <input id="vendedor-telefone" type="tel" placeholder="(11) 99876-5432" required data-error="err-v-tel">
+                    <span id="err-v-tel" class="field-error">Informe o telefone.</span>
+                </div>
+
+                <div class="field">
+                    <label for="vendedor-email">E-mail</label>
+                    <input id="vendedor-email" type="email" placeholder="ana@empresa.com" data-error="err-v-email">
+                    <span id="err-v-email" class="field-error">Informe um e-mail válido.</span>
+                </div>
+
+                <div class="field">
+                    <label for="vendedor-ativo">Status</label>
+                    <select id="vendedor-ativo">
+                        <option value="1" selected>Ativo</option>
+                        <option value="0">Inativo</option>
+                    </select>
+                </div>
+
+                <div class="row">
+                    <button id="vendedor-salvar" type="submit" class="btn btn-primary">Salvar vendedor</button>
+                    <button id="vendedor-cancelar" type="button" class="btn btn-secondary" hidden>Cancelar edição</button>
+                </div>
+            </form>
+        </section>
+    </div>
+</th:block>
+
+<th:block th:fragment="pageScripts">
+    <script defer th:src="@{/js/pages/vendedores-page.js(v=1)}"></script>
+</th:block>
+</body>
+</html>

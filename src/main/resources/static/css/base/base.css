@@ -1,0 +1,79 @@
+@layer reset {
+  html {
+    box-sizing: border-box;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  *, *::before, *::after {
+    box-sizing: inherit;
+  }
+
+  body, h1, h2, h3, h4, p, ul, ol, dl, dd, figure {
+    margin: 0;
+  }
+
+  button, input, select, textarea {
+    font: inherit;
+    color: inherit;
+  }
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: 1.5;
+    background-color: var(--surface-canvas);
+    color: var(--text-primary);
+    min-block-size: 100svh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a {
+    color: var(--accent-text);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 2px;
+  }
+
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  .visually-hidden:where(:not(:focus-within, :active)) {
+    position: absolute !important;
+    clip-path: inset(50%) !important;
+    overflow: hidden !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    white-space: nowrap !important;
+  }
+
+  .skip-link {
+    position: fixed;
+    inset-block-start: var(--space-3);
+    inset-inline-start: var(--space-3);
+    z-index: 1000;
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-md);
+    background: var(--accent-primary);
+    color: var(--text-on-accent);
+    font-weight: 600;
+    text-decoration: none;
+  }
+}
+
+@layer utilities {
+  .stack-sm { display: grid; gap: var(--space-2); }
+  .stack-md { display: grid; gap: var(--space-4); }
+  .stack-lg { display: grid; gap: var(--space-6); }
+  .row { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+  .row-between { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
+  .muted { color: var(--text-muted); font-size: var(--text-sm); }
+  .mono { font-family: var(--font-mono); font-size: var(--text-sm); }
+  .pre-wrap { white-space: pre-wrap; word-break: break-word; }
+  .w-full { width: 100%; }
+}

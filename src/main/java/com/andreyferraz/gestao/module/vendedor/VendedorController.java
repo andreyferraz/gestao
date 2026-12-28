@@ -4,6 +4,8 @@ import java.net.URI;
 import java.util.List;
 import java.util.UUID;
 
+import jakarta.validation.Valid;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -25,8 +27,8 @@ public class VendedorController {
 	private final VendedorService vendedorService;
 
 	@PostMapping
-	public ResponseEntity<Vendedor> criar(@RequestBody Vendedor vendedor) {
-		Vendedor vendedorCriado = vendedorService.criar(vendedor);
+	public ResponseEntity<Vendedor> criar(@Valid @RequestBody VendedorRequest request) {
+		Vendedor vendedorCriado = vendedorService.criar(request.toEntity());
 		URI location = ServletUriComponentsBuilder
 				.fromCurrentRequest()
 				.path("/{id}")
@@ -51,8 +53,8 @@ public class VendedorController {
 	}
 
 	@PutMapping("/{id}")
-	public ResponseEntity<Vendedor> atualizar(@PathVariable UUID id, @RequestBody Vendedor vendedor) {
-		return ResponseEntity.ok(vendedorService.atualizar(id, vendedor));
+	public ResponseEntity<Vendedor> atualizar(@PathVariable UUID id, @Valid @RequestBody VendedorRequest request) {
+		return ResponseEntity.ok(vendedorService.atualizar(id, request.toEntity()));
 	}
 
 	@DeleteMapping("/{id}")

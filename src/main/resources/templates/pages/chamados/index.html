@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{templates/app-shell :: layout('Chamados', 'chamados', ~{::content}, null, null, ~{::pageScripts})}">
+<body>
+<th:block th:fragment="content">
+    <div id="chamado-feedback" class="alert-banner alert-info" aria-live="polite" hidden></div>
+
+    <div class="split-layout">
+        <section class="card stack-md">
+            <div class="row-between">
+                <div>
+                    <h2 class="card-title">Histórico de chamados</h2>
+                    <p class="card-subtitle">Chamados resolvidos são preservados no histórico com data de conclusão.</p>
+                </div>
+                <div class="filter-pills" role="group" aria-label="Filtrar chamados por status">
+                    <button type="button" class="filter-pill" data-chamado-status="ABERTO" aria-pressed="true">Abertos</button>
+                    <button type="button" class="filter-pill" data-chamado-status="RESOLVIDO" aria-pressed="false">Resolvidos</button>
+                    <button type="button" class="filter-pill" data-chamado-status="" aria-pressed="false">Todos</button>
+                </div>
+            </div>
+
+            <ul id="chamados-lista" class="entity-list" aria-label="Lista de chamados"></ul>
+            <th:block th:replace="~{fragments/molecules/molecules :: pagination('chamados-paginacao', 'Paginação de chamados')}"></th:block>
+        </section>
+
+        <section class="card stack-md">
+            <div class="card-header">
+                <div>
+                    <h2 class="card-title">Abrir chamado</h2>
+                    <p class="card-subtitle">Registre uma demanda vinculada a um cliente.</p>
+                </div>
+            </div>
+
+            <form id="chamado-form" class="stack-md" novalidate>
+                <div class="field">
+                    <label for="chamado-cliente">Cliente *</label>
+                    <select id="chamado-cliente" required data-error="err-c-cliente">
+                        <option value="">Selecione um cliente</option>
+                    </select>
+                    <span id="err-c-cliente" class="field-error">Selecione o cliente.</span>
+                </div>
+
+                <div class="field">
+                    <label for="chamado-descricao">Descrição do problema *</label>
+                    <textarea id="chamado-descricao" rows="5" placeholder="Descreva o problema relatado pelo cliente..." required data-error="err-c-desc"></textarea>
+                    <span id="err-c-desc" class="field-error">Informe a descrição do problema.</span>
+                </div>
+
+                <button id="chamado-salvar" type="submit" class="btn btn-primary">Abrir chamado</button>
+            </form>
+        </section>
+    </div>
+
+    <dialog id="chamado-editar-dialog" class="app-dialog" closedby="any" aria-labelledby="chamado-editar-titulo">
+        <div class="dialog-inner">
+            <h1 id="chamado-editar-titulo" class="dialog-title">Editar descrição do chamado</h1>
+            <form id="chamado-editar-form" class="stack-md">
+                <div class="field">
+                    <label for="chamado-editar-texto">Descrição</label>
+                    <textarea id="chamado-editar-texto" rows="6" required autofocus></textarea>
+                </div>
+                <div class="dialog-actions">
+                    <button id="chamado-editar-cancelar" type="button" class="btn btn-secondary">Cancelar</button>
+                    <button id="chamado-editar-salvar" type="submit" class="btn btn-primary">Salvar alterações</button>
+                </div>
+            </form>
+        </div>
+    </dialog>
+</th:block>
+
+<th:block th:fragment="pageScripts">
+    <script defer th:src="@{/js/paginacao.js(v=2)}"></script>
+    <script defer th:src="@{/js/pages/chamados-page.js(v=1)}"></script>
+</th:block>
+</body>
+</html>

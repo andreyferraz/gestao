@@ -41,6 +41,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.andreyferraz.gestao.core.exception.GlobalExceptionHandler;
+import com.andreyferraz.gestao.core.security.ProjetoApiTokenService;
 import com.andreyferraz.gestao.core.service.FileUploadService;
 import com.andreyferraz.gestao.config.SecurityConfig;
 import com.andreyferraz.gestao.module.usuario.Usuario;
@@ -73,6 +74,9 @@ class ProjetoControllerTest {
 
     @MockitoBean
     private UsuarioRepository usuarioRepository;
+
+    @MockitoBean
+    private ProjetoApiTokenService projetoApiTokenService;
 
     @TempDir
     Path diretorioTemporario;
@@ -330,7 +334,7 @@ class ProjetoControllerTest {
                 .andExpect(status().isUnauthorized())
                 .andExpect(header().string(
                         HttpHeaders.WWW_AUTHENTICATE,
-                        "Basic realm=\"gestao\""));
+                        "Bearer realm=\"gestao\""));
     }
 
     @Test
@@ -346,30 +350,30 @@ class ProjetoControllerTest {
     }
 
     @Test
-    void criar_semAutenticacaoESemCsrfDeveRetornarDesafioBasic() throws Exception {
+    void criar_semAutenticacaoESemCsrfDeveRetornarDesafioBearer() throws Exception {
         mockMvc.perform(novaRequisicaoDeCriacao())
                 .andExpect(status().isUnauthorized())
                 .andExpect(header().string(
                         HttpHeaders.WWW_AUTHENTICATE,
-                        "Basic realm=\"gestao\""));
+                        "Bearer realm=\"gestao\""));
     }
 
     @Test
-    void editar_semAutenticacaoESemCsrfDeveRetornarDesafioBasic() throws Exception {
+    void editar_semAutenticacaoESemCsrfDeveRetornarDesafioBearer() throws Exception {
         mockMvc.perform(novaRequisicaoDeEdicao(UUID.randomUUID()))
                 .andExpect(status().isUnauthorized())
                 .andExpect(header().string(
                         HttpHeaders.WWW_AUTHENTICATE,
-                        "Basic realm=\"gestao\""));
+                        "Bearer realm=\"gestao\""));
     }
 
     @Test
-    void deletar_semAutenticacaoESemCsrfDeveRetornarDesafioBasic() throws Exception {
+    void deletar_semAutenticacaoESemCsrfDeveRetornarDesafioBearer() throws Exception {
         mockMvc.perform(delete("/api/projetos/{id}", UUID.randomUUID()))
                 .andExpect(status().isUnauthorized())
                 .andExpect(header().string(
                         HttpHeaders.WWW_AUTHENTICATE,
-                        "Basic realm=\"gestao\""));
+                        "Bearer realm=\"gestao\""));
     }
 
     @Test
@@ -411,8 +415,31 @@ class ProjetoControllerTest {
     }
 
     @Test
-    void deletar_comHttpBasicDeveAutenticarPeloRepositorio() throws Exception {
+    void deletar_comBearerTokenValidoDevePermitirSemCsrf() throws Exception {
         UUID id = UUID.randomUUID();
+        when(projetoApiTokenService.validarBearerToken("gestao_proj_valido")).thenReturn(true);
+
+        mockMvc.perform(delete("/api/projetos/{id}", id)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer gestao_proj_valido"))
+                .andExpect(status().isNoContent());
+
+        verify(projetoService).deletarProjeto(id);
+    }
+
+    @Test
+    void deletar_comBearerTokenInvalidoDeveRetornar401Bearer() throws Exception {
+        when(projetoApiTokenService.validarBearerToken("invalido")).thenReturn(false);
+
+        mockMvc.perform(delete("/api/projetos/{id}", UUID.randomUUID())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer invalido"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(header().string(
+                        HttpHeaders.WWW_AUTHENTICATE,
+                        "Bearer realm=\"gestao\""));
+    }
+
+    @Test
+    void deletar_comHttpBasicDeveSerRejeitadoCom401Bearer() throws Exception {
         String senha = "senha-segura";
         when(usuarioRepository.findByUsername("admin-basic")).thenReturn(Optional.of(
                 new Usuario(
@@ -422,79 +449,17 @@ class ProjetoControllerTest {
                         1,
                         "ADMIN")));
 
-        mockMvc.perform(delete("/api/projetos/{id}", id)
+        mockMvc.perform(delete("/api/projetos/{id}", UUID.randomUUID())
                         .with(httpBasic("admin-basic", senha))
                         .with(csrf()))
-                .andExpect(status().isNoContent());
-
-        verify(projetoService).deletarProjeto(id);
-    }
-
-    @Test
-    void deletar_comHttpBasicAdminValidoSemCsrfDeveRetornar403() throws Exception {
-        String senha = "senha-admin";
-        when(usuarioRepository.findByUsername("admin-sem-csrf")).thenReturn(Optional.of(
-                new Usuario(
-                        UUID.randomUUID(),
-                        "admin-sem-csrf",
-                        passwordEncoder.encode(senha),
-                        1,
-                        "ADMIN")));
-
-        mockMvc.perform(delete("/api/projetos/{id}", UUID.randomUUID())
-                        .with(httpBasic("admin-sem-csrf", senha)))
-                .andExpect(status().isForbidden())
-                .andExpect(header().doesNotExist(HttpHeaders.WWW_AUTHENTICATE));
-    }
-
-    @Test
-    void deletar_comHttpBasicUserValidoSemCsrfDeveRetornar403() throws Exception {
-        String senha = "senha-user";
-        when(usuarioRepository.findByUsername("user-sem-csrf")).thenReturn(Optional.of(
-                new Usuario(
-                        UUID.randomUUID(),
-                        "user-sem-csrf",
-                        passwordEncoder.encode(senha),
-                        1,
-                        "USER")));
-
-        mockMvc.perform(delete("/api/projetos/{id}", UUID.randomUUID())
-                        .with(httpBasic("user-sem-csrf", senha)))
-                .andExpect(status().isForbidden())
-                .andExpect(header().doesNotExist(HttpHeaders.WWW_AUTHENTICATE));
-    }
-
-    @Test
-    void deletar_comHttpBasicInvalidoSemCsrfDeveRetornarDesafioBasic() throws Exception {
-        String senhaCorreta = "senha-correta";
-        when(usuarioRepository.findByUsername("admin-senha-incorreta")).thenReturn(Optional.of(
-                new Usuario(
-                        UUID.randomUUID(),
-                        "admin-senha-incorreta",
-                        passwordEncoder.encode(senhaCorreta),
-                        1,
-                        "ADMIN")));
-
-        mockMvc.perform(delete("/api/projetos/{id}", UUID.randomUUID())
-                        .with(httpBasic("admin-senha-incorreta", "senha-incorreta")))
                 .andExpect(status().isUnauthorized())
                 .andExpect(header().string(
                         HttpHeaders.WWW_AUTHENTICATE,
-                        "Basic realm=\"gestao\""));
+                        "Bearer realm=\"gestao\""));
     }
 
     @Test
-    void deletar_comHttpBasicMalformadoSemCsrfDeveRetornarDesafioBasic() throws Exception {
-        mockMvc.perform(delete("/api/projetos/{id}", UUID.randomUUID())
-                        .header(HttpHeaders.AUTHORIZATION, "Basic !!!"))
-                .andExpect(status().isUnauthorized())
-                .andExpect(header().string(
-                        HttpHeaders.WWW_AUTHENTICATE,
-                        "Basic realm=\"gestao\""));
-    }
-
-    @Test
-    void criar_semAutenticacaoNoContextPathDeProducaoDeveRetornarDesafioBasic()
+    void criar_semAutenticacaoNoContextPathDeProducaoDeveRetornarDesafioBearer()
             throws Exception {
         mockMvc.perform(multipart("/gestao/api/projetos")
                         .contextPath("/gestao")
@@ -505,44 +470,7 @@ class ProjetoControllerTest {
                 .andExpect(status().isUnauthorized())
                 .andExpect(header().string(
                         HttpHeaders.WWW_AUTHENTICATE,
-                        "Basic realm=\"gestao\""));
-    }
-
-    @Test
-    void deletar_comHttpBasicDeUsuarioSemPapelAdminDeveRetornar403() throws Exception {
-        String senha = "senha-user";
-        when(usuarioRepository.findByUsername("basic-user")).thenReturn(Optional.of(
-                new Usuario(
-                        UUID.randomUUID(),
-                        "basic-user",
-                        passwordEncoder.encode(senha),
-                        1,
-                        "USER")));
-
-        mockMvc.perform(delete("/api/projetos/{id}", UUID.randomUUID())
-                        .with(httpBasic("basic-user", senha))
-                        .with(csrf()))
-                .andExpect(status().isForbidden());
-    }
-
-    @Test
-    void deletar_comHttpBasicDeUsuarioInativoDeveRetornar401() throws Exception {
-        String senha = "senha-inativa";
-        when(usuarioRepository.findByUsername("basic-inativo")).thenReturn(Optional.of(
-                new Usuario(
-                        UUID.randomUUID(),
-                        "basic-inativo",
-                        passwordEncoder.encode(senha),
-                        0,
-                        "ADMIN")));
-
-        mockMvc.perform(delete("/api/projetos/{id}", UUID.randomUUID())
-                        .with(httpBasic("basic-inativo", senha))
-                        .with(csrf()))
-                .andExpect(status().isUnauthorized())
-                .andExpect(header().string(
-                        HttpHeaders.WWW_AUTHENTICATE,
-                        "Basic realm=\"gestao\""));
+                        "Bearer realm=\"gestao\""));
     }
 
     @Test

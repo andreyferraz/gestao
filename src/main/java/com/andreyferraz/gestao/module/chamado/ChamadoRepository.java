@@ -12,12 +12,21 @@ import org.springframework.stereotype.Repository;
 public interface ChamadoRepository extends CrudRepository<Chamado, UUID> {
 
 	@Modifying
-	@Query("INSERT INTO chamado (id, cliente_id, descricao_problema, status) VALUES (:id, :clienteId, :descricaoProblema, :status)")
-	void inserir(UUID id, UUID clienteId, String descricaoProblema, Chamado.Status status);
+	@Query("""
+			INSERT INTO chamado (id, cliente_id, descricao_problema, status, created_at, resolved_at)
+			VALUES (:id, :clienteId, :descricaoProblema, :status, :createdAt, :resolvedAt)
+			""")
+	void inserir(
+			UUID id,
+			UUID clienteId,
+			String descricaoProblema,
+			Chamado.Status status,
+			String createdAt,
+			String resolvedAt);
 
 	@Modifying
-	@Query("UPDATE chamado SET status = :status WHERE id = :id")
-	void atualizarStatus(UUID id, Chamado.Status status);
+	@Query("UPDATE chamado SET status = :status, resolved_at = :resolvedAt WHERE id = :id")
+	void atualizarStatus(UUID id, Chamado.Status status, String resolvedAt);
 
 	@Modifying
 	@Query("UPDATE chamado SET descricao_problema = :descricaoProblema WHERE id = :id")
@@ -27,10 +36,21 @@ public interface ChamadoRepository extends CrudRepository<Chamado, UUID> {
 	@Query("DELETE FROM chamado WHERE id = :id")
 	void excluirPorId(UUID id);
 
-	@Modifying
-	@Query("DELETE FROM chamado WHERE status = 'RESOLVIDO'")
-	void excluirResolvidos();
-
-	@Query("SELECT id, cliente_id, descricao_problema, status FROM chamado ORDER BY rowid DESC")
+	@Query("""
+			SELECT id, cliente_id, descricao_problema, status, created_at, resolved_at
+			FROM chamado
+			ORDER BY CASE WHEN status = 'ABERTO' THEN 0 ELSE 1 END, created_at DESC, id DESC
+			""")
 	List<Chamado> findAllOrderByRecente();
+
+	@Query("""
+			SELECT id, cliente_id, descricao_problema, status, created_at, resolved_at
+			FROM chamado
+			WHERE status = :status
+			ORDER BY created_at DESC, id DESC
+			""")
+	List<Chamado> findByStatusOrderByRecente(Chamado.Status status);
+
+	@Query("SELECT COUNT(*) FROM chamado WHERE status = :status")
+	long countByStatus(Chamado.Status status);
 }

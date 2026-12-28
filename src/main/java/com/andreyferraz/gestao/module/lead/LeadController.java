@@ -4,6 +4,8 @@ import java.net.URI;
 import java.util.List;
 import java.util.UUID;
 
+import jakarta.validation.Valid;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -25,8 +27,8 @@ public class LeadController {
 	private final LeadService leadService;
 
 	@PostMapping
-	public ResponseEntity<Lead> criar(@RequestBody Lead lead) {
-		Lead leadCriado = leadService.criar(lead);
+	public ResponseEntity<Lead> criar(@Valid @RequestBody LeadRequest request) {
+		Lead leadCriado = leadService.criar(request.toEntity());
 		URI location = ServletUriComponentsBuilder
 				.fromCurrentRequest()
 				.path("/{id}")
@@ -46,8 +48,8 @@ public class LeadController {
 	}
 
 	@PutMapping("/{id}")
-	public ResponseEntity<Lead> atualizar(@PathVariable UUID id, @RequestBody Lead lead) {
-		return ResponseEntity.ok(leadService.atualizar(id, lead));
+	public ResponseEntity<Lead> atualizar(@PathVariable UUID id, @Valid @RequestBody LeadRequest request) {
+		return ResponseEntity.ok(leadService.atualizar(id, request.toEntity()));
 	}
 
 	@DeleteMapping("/{id}")

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Shared nav items fragment (reused by desktop sidebar and mobile drawer) -->
+<nav th:fragment="navLinks(activeNav, chamadosAbertosCount)" class="sidebar-nav" aria-label="Navegação principal">
+    <a th:href="@{/painel/resumo}" class="nav-link"
+       th:attr="aria-current=${activeNav == 'resumo' ? 'page' : null}">
+        <th:block th:replace="~{fragments/atoms/icon :: svg('dashboard')}"></th:block>
+        <span class="sidebar-label">Resumo</span>
+    </a>
+    <a th:href="@{/painel/clientes}" class="nav-link"
+       th:attr="aria-current=${activeNav == 'clientes' ? 'page' : null}">
+        <th:block th:replace="~{fragments/atoms/icon :: svg('users')}"></th:block>
+        <span class="sidebar-label">Clientes</span>
+    </a>
+    <a th:href="@{/painel/vendedores}" class="nav-link"
+       th:attr="aria-current=${activeNav == 'vendedores' ? 'page' : null}">
+        <th:block th:replace="~{fragments/atoms/icon :: svg('briefcase')}"></th:block>
+        <span class="sidebar-label">Vendedores</span>
+    </a>
+    <a th:href="@{/painel/leads}" class="nav-link"
+       th:attr="aria-current=${activeNav == 'leads' ? 'page' : null}">
+        <th:block th:replace="~{fragments/atoms/icon :: svg('target')}"></th:block>
+        <span class="sidebar-label">Leads</span>
+    </a>
+    <a th:href="@{/painel/projetos}" class="nav-link"
+       th:attr="aria-current=${activeNav == 'projetos' ? 'page' : null}">
+        <th:block th:replace="~{fragments/atoms/icon :: svg('folder')}"></th:block>
+        <span class="sidebar-label">Projetos</span>
+    </a>
+    <a th:href="@{/painel/chamados}" class="nav-link"
+       th:attr="aria-current=${activeNav == 'chamados' ? 'page' : null}">
+        <th:block th:replace="~{fragments/atoms/icon :: svg('ticket')}"></th:block>
+        <span class="sidebar-label">Chamados</span>
+        <span class="nav-counter"
+              data-chamados-counter
+              th:hidden="${chamadosAbertosCount == null || chamadosAbertosCount == 0}"
+              th:text="${chamadosAbertosCount ?: 0}">0</span>
+    </a>
+    <a th:href="@{/painel/relatorios}" class="nav-link"
+       th:attr="aria-current=${activeNav == 'relatorios' ? 'page' : null}">
+        <th:block th:replace="~{fragments/atoms/icon :: svg('chart')}"></th:block>
+        <span class="sidebar-label">Relatórios</span>
+    </a>
+    <a th:href="@{/painel/seguranca}" class="nav-link"
+       th:attr="aria-current=${activeNav == 'seguranca' ? 'page' : null}">
+        <th:block th:replace="~{fragments/atoms/icon :: svg('shield')}"></th:block>
+        <span class="sidebar-label">Segurança</span>
+    </a>
+</nav>
+
+<!-- Desktop Sidebar Organism -->
+<aside th:fragment="sidebar(activeNav, username, chamadosAbertosCount)" class="sidebar" aria-label="Menu lateral">
+    <div>
+        <div class="sidebar-brand">
+            <a th:href="@{/painel/resumo}" class="brand-mark">
+                <span class="brand-dot" aria-hidden="true">G</span>
+                <span class="brand-text">Gestão</span>
+            </a>
+            <button id="sidebar-collapse-btn"
+                    type="button"
+                    class="btn btn-ghost btn-icon"
+                    aria-label="Recolher menu lateral"
+                    aria-expanded="true">
+                <th:block th:replace="~{fragments/atoms/icon :: svg('collapse')}"></th:block>
+            </button>
+        </div>
+
+        <th:block th:replace="~{fragments/organisms/sidebar :: navLinks(${activeNav}, ${chamadosAbertosCount})}"></th:block>
+    </div>
+
+    <div class="sidebar-footer">
+        <p class="sidebar-user" th:text="'Conectado como ' + ${username}">admin</p>
+        <th:block th:replace="~{fragments/molecules/molecules :: themeToggle}"></th:block>
+        <form method="post" th:action="@{/logout}">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <button type="submit" class="btn btn-ghost">
+                <th:block th:replace="~{fragments/atoms/icon :: svg('logout')}"></th:block>
+                <span class="sidebar-label">Sair</span>
+            </button>
+        </form>
+    </div>
+</aside>
+
+<!-- Mobile Drawer Organism -->
+<dialog th:fragment="mobileDrawer(activeNav, username, chamadosAbertosCount)"
+        id="mobile-nav-drawer"
+        class="mobile-drawer"
+        closedby="any"
+        aria-label="Menu de navegação">
+    <div class="mobile-drawer-inner">
+        <div>
+            <div class="sidebar-brand">
+                <a th:href="@{/painel/resumo}" class="brand-mark">
+                    <span class="brand-dot" aria-hidden="true">G</span>
+                    <span>Gestão</span>
+                </a>
+                <button id="mobile-nav-close" type="button" class="btn btn-ghost btn-icon" aria-label="Fechar menu" autofocus>
+                    <th:block th:replace="~{fragments/atoms/icon :: svg('close')}"></th:block>
+                </button>
+            </div>
+            <th:block th:replace="~{fragments/organisms/sidebar :: navLinks(${activeNav}, ${chamadosAbertosCount})}"></th:block>
+        </div>
+        <div class="sidebar-footer">
+            <p class="sidebar-user" th:text="'Conectado como ' + ${username}">admin</p>
+            <th:block th:replace="~{fragments/molecules/molecules :: themeToggle}"></th:block>
+            <form method="post" th:action="@{/logout}">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <button type="submit" class="btn btn-ghost">
+                    <th:block th:replace="~{fragments/atoms/icon :: svg('logout')}"></th:block>
+                    <span>Sair</span>
+                </button>
+            </form>
+        </div>
+    </div>
+</dialog>
+</body>
+</html>

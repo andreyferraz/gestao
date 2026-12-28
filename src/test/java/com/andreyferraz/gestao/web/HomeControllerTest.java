@@ -1,15 +1,18 @@
 package com.andreyferraz.gestao.web;
 
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
+
+import java.util.List;
+import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
 @SpringBootTest
@@ -20,75 +23,94 @@ class HomeControllerTest {
 	private MockMvc mockMvc;
 
 	@Test
-	@WithMockUser(username = "admin")
-	void dashboard_deveAbrirComResumoAtivoEIndicadoresDentroDaAba() throws Exception {
-		String html = mockMvc.perform(get("/dashboard"))
-				.andExpect(status().isOk())
-				.andExpect(view().name("home/dashboard"))
-				.andReturn()
-				.getResponse()
-				.getContentAsString();
-
-		assertTrue(html.matches("(?s).*<button[^>]*class=\"[^\"]*active[^\"]*\""
-				+ "[^>]*data-tab-target=\"tab-resumo\"[^>]*>.*"),
-				"O botão da aba Resumo deve estar ativo.");
-
-		int inicioResumo = html.indexOf("<article id=\"tab-resumo\" class=\"panel tab-panel active\">");
-		int inicioClientes = html.indexOf("<article id=\"tab-clientes\"");
-		assertTrue(inicioResumo >= 0 && inicioClientes > inicioResumo,
-				"O painel Resumo ativo deve ser o primeiro painel.");
-
-		String painelResumo = html.substring(inicioResumo, inicioClientes);
-		assertTrue(painelResumo.contains("<p id=\"kpi-clientes\">"));
-		assertTrue(painelResumo.contains("<canvas id=\"resumo-grafico\""));
-		assertTrue(painelResumo.contains("<ul id=\"resumo-clientes-lista\""));
-		assertTrue(painelResumo.contains("<ul id=\"resumo-leads-lista\""));
+	void rotasLegadas_devemRedirecionarParaPainelResumo() throws Exception {
+		for (String rota : List.of("/", "/home", "/dashboard")) {
+			mockMvc.perform(get(rota).with(user("admin").roles("ADMIN")))
+					.andExpect(status().isFound())
+					.andExpect(redirectedUrl("/painel/resumo"));
+		}
 	}
 
 	@Test
-	@WithMockUser(username = "admin")
-	void dashboard_deveExporAdministracaoDeProjetosEmPainelUnico() throws Exception {
-		String html = mockMvc.perform(get("/dashboard"))
-				.andExpect(status().isOk())
-				.andExpect(view().name("home/dashboard"))
-				.andReturn()
-				.getResponse()
-				.getContentAsString();
+	void todasAsRotasDoPainel_devemRenderizarAtomicDesignSemCdnNemInlineHandlers() throws Exception {
+		UUID clienteId = UUID.randomUUID();
+		List<String> rotas = List.of(
+				"/painel/resumo",
+				"/painel/clientes",
+				"/painel/clientes/novo",
+				"/painel/clientes/" + clienteId,
+				"/painel/clientes/" + clienteId + "/editar",
+				"/painel/vendedores",
+				"/painel/leads",
+				"/painel/projetos",
+				"/painel/chamados",
+				"/painel/relatorios",
+				"/painel/seguranca");
 
-		assertTrue(html.contains("data-tab-target=\"tab-projetos\""));
+		for (String rota : rotas) {
+			String html = mockMvc.perform(get(rota).with(user("admin").roles("ADMIN")))
+					.andExpect(status().isOk())
+					.andReturn()
+					.getResponse()
+					.getContentAsString();
 
-		int inicio = html.indexOf("<article id=\"tab-projetos\"");
-		int fim = html.indexOf("</article>", inicio);
-		assertTrue(inicio >= 0 && fim > inicio, "O painel Projetos deve existir.");
-
-		String painel = html.substring(inicio, fim);
-		assertTrue(painel.contains("id=\"projeto-form\""));
-		assertTrue(painel.contains("id=\"projeto-titulo\""));
-		assertTrue(painel.contains("id=\"projeto-descricao\""));
-		assertTrue(painel.contains("id=\"projeto-link\""));
-		assertTrue(painel.contains("id=\"projeto-imagem\""));
-		assertTrue(painel.contains("id=\"projeto-salvar\""));
-		assertTrue(painel.contains("id=\"projeto-cancelar\""));
-		assertTrue(painel.contains("id=\"projetos-lista\""));
-		assertTrue(html.contains("/js/projetos.js"));
+			assertThat(html).as("Rota %s deve declarar color-scheme", rota)
+					.contains("<meta name=\"color-scheme\" content=\"light dark\">")
+					.contains("/js/core/theme-init.js")
+					.contains("aria-current=\"page\"")
+					.doesNotContain("cdn.jsdelivr.net")
+					.doesNotContain("cdn.quilljs.com")
+					.doesNotContain("onclick=")
+					.doesNotContain("onsubmit=")
+					.doesNotContain("style=");
+		}
 	}
 
 	@Test
-	@WithMockUser(username = "admin")
-	void dashboard_deveCarregarQuillComFallbackParaDescricao() throws Exception {
-		String html = mockMvc.perform(get("/dashboard"))
+	void painelProjetos_deveCarregarQuillLocalComFallback() throws Exception {
+		String html = mockMvc.perform(get("/painel/projetos").with(user("admin").roles("ADMIN")))
 				.andExpect(status().isOk())
-				.andReturn()
-				.getResponse()
-				.getContentAsString();
+				.andReturn().getResponse().getContentAsString();
 
-		assertTrue(html.contains(
-				"https://cdn.quilljs.com/1.3.6/quill.snow.css"));
-		assertTrue(html.contains(
-				"https://cdn.quilljs.com/1.3.6/quill.js"));
-		assertTrue(html.contains("id=\"projeto-editor-container\""));
-		assertTrue(html.contains("id=\"projeto-editor\""));
-		assertTrue(html.contains("id=\"projeto-editor-feedback\""));
-		assertTrue(html.contains("id=\"projeto-descricao\""));
+		assertThat(html)
+				.contains("/vendor/quill/quill.snow.css")
+				.contains("/vendor/quill/quill.js")
+				.contains("id=\"projeto-editor-container\"")
+				.contains("id=\"projeto-descricao\"")
+				.contains("/js/projetos.js");
+	}
+
+	@Test
+	void painelDetalheCliente_deveRenderizarSecretRevealBoxMascarado() throws Exception {
+		UUID id = UUID.randomUUID();
+		String html = mockMvc.perform(get("/painel/clientes/{id}", id).with(user("admin").roles("ADMIN")))
+				.andExpect(status().isOk())
+				.andReturn().getResponse().getContentAsString();
+
+		assertThat(html)
+				.contains("id=\"secret-toggle-btn\"")
+				.contains("id=\"secret-value\"")
+				.contains("AES-256-GCM")
+				.contains("/vendor/jspdf/jspdf.umd.min.js");
+	}
+
+	@Test
+	void painelRelatorios_naoDeveInformarSemBackend() throws Exception {
+		String html = mockMvc.perform(get("/painel/relatorios").with(user("admin").roles("ADMIN")))
+				.andExpect(status().isOk())
+				.andReturn().getResponse().getContentAsString();
+
+		assertThat(html)
+				.doesNotContain("sem backend")
+				.doesNotContain("Estáticos");
+	}
+
+	@Test
+	void setup2faObrigatorio_devePermitirPreAuthSetupEBloquearClientes() throws Exception {
+		mockMvc.perform(get("/painel/seguranca/2fa-setup").with(user("admin").roles("PRE_AUTH_2FA_SETUP")))
+				.andExpect(status().isOk());
+
+		mockMvc.perform(get("/painel/clientes").with(user("admin").roles("PRE_AUTH_2FA_SETUP")))
+				.andExpect(status().isForbidden());
 	}
 }

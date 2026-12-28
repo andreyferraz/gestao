@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<header th:fragment="topbar(pageTitle, actionsFragment)" class="topbar">
+    <div class="topbar-left">
+        <button id="mobile-nav-open"
+                type="button"
+                class="btn btn-ghost btn-icon mobile-menu-trigger"
+                aria-label="Abrir menu"
+                aria-expanded="false"
+                aria-controls="mobile-nav-drawer">
+            <th:block th:replace="~{fragments/atoms/icon :: svg('menu')}"></th:block>
+        </button>
+        <h1 class="topbar-title" th:text="${pageTitle}">Painel</h1>
+    </div>
+    <div class="row" th:if="${actionsFragment != null}">
+        <th:block th:replace="${actionsFragment}"></th:block>
+    </div>
+</header>
+</body>
+</html>

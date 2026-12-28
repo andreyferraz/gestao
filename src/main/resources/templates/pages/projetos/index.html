@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{templates/app-shell :: layout('Projetos', 'projetos', ~{::content}, null, ~{::pageStyles}, ~{::pageScripts})}">
+<body>
+<th:block th:fragment="pageStyles">
+    <link rel="stylesheet" th:href="@{/vendor/quill/quill.snow.css}">
+</th:block>
+
+<th:block th:fragment="content">
+    <p id="projeto-feedback" class="muted" aria-live="polite">Carregando projetos...</p>
+
+    <div class="split-layout">
+        <section class="card stack-md">
+            <div class="card-header">
+                <div>
+                    <h2 class="card-title">Projetos do portfólio</h2>
+                    <p class="card-subtitle">API pública GET/HEAD ativa para o site; mutações exigem sessão admin ou Bearer Token.</p>
+                </div>
+            </div>
+            <ul id="projetos-lista" class="entity-list" aria-label="Lista de projetos cadastrados"></ul>
+        </section>
+
+        <section class="card stack-md">
+            <div class="card-header">
+                <div>
+                    <h2 class="card-title">Gerenciar projeto</h2>
+                    <p id="projeto-modo" class="card-subtitle">Modo atual: novo projeto.</p>
+                </div>
+            </div>
+
+            <form id="projeto-form" class="stack-md" enctype="multipart/form-data">
+                <div class="field">
+                    <label for="projeto-titulo">Título *</label>
+                    <input id="projeto-titulo" name="titulo" type="text" placeholder="Ex.: Site institucional" required>
+                </div>
+
+                <div class="field">
+                    <label for="projeto-descricao">Descrição *</label>
+                    <textarea id="projeto-descricao" name="descricao" rows="5" placeholder="Descreva o projeto..." required></textarea>
+                    <div id="projeto-editor-container" class="projeto-editor-container" hidden>
+                        <div id="projeto-editor" role="textbox" aria-multiline="true" aria-label="Descrição do projeto"></div>
+                    </div>
+                    <span id="projeto-editor-feedback" class="field-hint" aria-live="polite"></span>
+                </div>
+
+                <div class="field">
+                    <label for="projeto-link">Link *</label>
+                    <input id="projeto-link" name="link" type="url" placeholder="https://www.exemplo.com.br" required>
+                </div>
+
+                <div class="field">
+                    <label for="projeto-imagem">Imagem (PNG, JPG ou WebP)</label>
+                    <input id="projeto-imagem" name="imagem" type="file"
+                           accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" required>
+                </div>
+
+                <div class="row">
+                    <button id="projeto-salvar" type="submit" class="btn btn-primary">Salvar projeto</button>
+                    <button id="projeto-cancelar" type="button" class="btn btn-secondary" hidden>Cancelar edição</button>
+                </div>
+            </form>
+        </section>
+    </div>
+</th:block>
+
+<th:block th:fragment="pageScripts">
+    <script defer th:src="@{/vendor/quill/quill.js}"></script>
+    <script defer th:src="@{/js/projetos.js(v=3)}"></script>
+</th:block>
+</body>
+</html>

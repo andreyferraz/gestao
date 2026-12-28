@@ -6,8 +6,8 @@ import java.util.NoSuchElementException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
-import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
@@ -31,8 +31,9 @@ public class GlobalExceptionHandler {
 
 	@ExceptionHandler(FileUploadException.class)
 	public ResponseEntity<ApiError> handleFileUploadException(FileUploadException ex, HttpServletRequest request) {
-		log.error("Erro no upload de arquivo: {}", ex.getMessage(), ex);
-		return buildError(HttpStatus.INTERNAL_SERVER_ERROR, ex.getMessage(), request.getRequestURI());
+		log.error("Erro no upload de arquivo em [{} {}]: {}",
+				request.getMethod(), request.getRequestURI(), ex.getMessage(), ex);
+		return buildError(HttpStatus.INTERNAL_SERVER_ERROR, "Erro ao processar o arquivo enviado.", request.getRequestURI());
 	}
 
 	@ExceptionHandler(MethodArgumentNotValidException.class)
@@ -49,11 +50,10 @@ public class GlobalExceptionHandler {
 	public ResponseEntity<ApiError> handleMethodArgumentTypeMismatchException(MethodArgumentTypeMismatchException ex,
 			HttpServletRequest request) {
 		String parameterName = ex.getName();
-		Object value = ex.getValue();
 		Class<?> expectedType = ex.getRequiredType();
 		String expectedTypeName = expectedType != null ? expectedType.getSimpleName() : "tipo esperado";
-		String message = String.format("Valor '%s' invalido para o parametro '%s'. Esperado: %s.",
-				value, parameterName, expectedTypeName);
+		String message = String.format("Valor inválido para o parâmetro '%s'. Esperado: %s.",
+				parameterName, expectedTypeName);
 		return buildError(HttpStatus.BAD_REQUEST, message, request.getRequestURI());
 	}
 

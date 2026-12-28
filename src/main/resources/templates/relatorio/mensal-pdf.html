@@ -3,49 +3,51 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Relatorio Mensal</title>
-    <link rel="stylesheet" href="/css/app.css" th:href="@{/css/app.css}">
+    <meta name="color-scheme" content="light">
+    <title>Relatório Mensal | Gestão</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body class="report-page">
 <div class="toolbar">
-    <button type="button" onclick="window.print()">Salvar como PDF</button>
+    <button id="relatorio-imprimir-btn" type="button" class="btn btn-primary">Salvar como PDF</button>
 </div>
 
 <main class="page">
     <header>
-        <h1>Relatorio Mensal Financeiro</h1>
-        <p class="subtitle" th:text="'Competencia: ' + ${relatorio.mes} + '/' + ${relatorio.ano}"></p>
+        <h1>Relatório Mensal Financeiro</h1>
+        <p class="subtitle" th:text="'Competência: ' + ${relatorio.mes} + '/' + ${relatorio.ano}"></p>
     </header>
 
-    <section class="summary">
+    <section class="summary" aria-label="Totais do mês">
         <article class="card">
-            <h3>Total de Entradas</h3>
+            <h2>Total de Entradas</h2>
             <p class="entry" th:text="${#numbers.formatCurrency(relatorio.totalEntradas)}"></p>
         </article>
         <article class="card">
-            <h3>Total de Saidas</h3>
+            <h2>Total de Saídas</h2>
             <p class="exit" th:text="${#numbers.formatCurrency(relatorio.totalSaidas)}"></p>
         </article>
         <article class="card">
-            <h3>Saldo do Mes</h3>
+            <h2>Saldo do Mês</h2>
             <p th:text="${#numbers.formatCurrency(relatorio.saldo)}"></p>
         </article>
     </section>
 
     <section>
         <table>
+            <caption class="visually-hidden">Movimentações do período</caption>
             <thead>
             <tr>
-                <th>Data</th>
-                <th>Tipo</th>
-                <th>Descricao</th>
-                <th>Cliente</th>
-                <th>Valor</th>
+                <th scope="col">Data</th>
+                <th scope="col">Tipo</th>
+                <th scope="col">Descrição</th>
+                <th scope="col">Cliente</th>
+                <th scope="col">Valor</th>
             </tr>
             </thead>
             <tbody>
             <tr th:if="${#lists.isEmpty(relatorio.movimentacoes)}">
-                <td colspan="5">Nenhuma movimentacao encontrada para este mes.</td>
+                <td colspan="5">Nenhuma movimentação encontrada para este mês.</td>
             </tr>
             <tr th:each="mov : ${relatorio.movimentacoes}">
                 <td th:text="${mov.dataOcorrencia}"></td>
@@ -59,14 +61,6 @@
     </section>
 </main>
 
-<script>
-    // Autoabre a impressao quando o relatorio eh carregado no navegador.
-    window.addEventListener('load', function () {
-        const search = new URLSearchParams(window.location.search);
-        if (search.get('autoprint') === 'true') {
-            window.print();
-        }
-    });
-</script>
+<script defer th:src="@{/js/pages/relatorio-pdf.js}"></script>
 </body>
 </html>

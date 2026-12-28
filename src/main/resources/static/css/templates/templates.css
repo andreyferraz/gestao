@@ -1,0 +1,138 @@
+@layer templates {
+  .app-shell {
+    display: grid;
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+    min-block-size: 100svh;
+    transition: grid-template-columns 180ms ease;
+  }
+
+  .app-shell.sidebar-collapsed {
+    grid-template-columns: var(--sidebar-collapsed-width) minmax(0, 1fr);
+  }
+
+  .app-shell.sidebar-collapsed .sidebar-label,
+  .app-shell.sidebar-collapsed .brand-text,
+  .app-shell.sidebar-collapsed .sidebar-user,
+  .app-shell.sidebar-collapsed .nav-counter {
+    display: none;
+  }
+
+  .app-shell.sidebar-collapsed .nav-link,
+  .app-shell.sidebar-collapsed .sidebar-footer .btn {
+    justify-content: center;
+    padding: 0;
+  }
+
+  .app-workspace {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+
+  .app-main {
+    width: 100%;
+    max-inline-size: 1200px;
+    margin-inline: auto;
+    padding: var(--space-6);
+    display: grid;
+    gap: var(--space-6);
+    align-content: start;
+  }
+
+  @media (max-width: 960px) {
+    .app-shell,
+    .app-shell.sidebar-collapsed {
+      grid-template-columns: 1fr;
+    }
+
+    .app-shell > .sidebar {
+      display: none;
+    }
+
+    .mobile-menu-trigger {
+      display: inline-flex;
+    }
+
+    .topbar {
+      padding: var(--space-3) var(--space-4);
+    }
+
+    .app-main {
+      padding: var(--space-4);
+    }
+  }
+
+  /* Auth Shell */
+  .auth-body {
+    min-block-size: 100svh;
+    display: grid;
+    place-items: center;
+    padding: var(--space-5);
+    background:
+      radial-gradient(600px circle at 15% 15%, var(--accent-soft), transparent 60%),
+      var(--surface-canvas);
+  }
+
+  .auth-card {
+    width: min(440px, 100%);
+    background-color: var(--surface-panel);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: var(--space-8);
+    box-shadow: var(--shadow-md);
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .auth-header {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .auth-header h1 {
+    font-size: var(--text-2xl);
+    letter-spacing: -0.02em;
+  }
+
+  .password-wrap {
+    position: relative;
+  }
+
+  .password-wrap input {
+    padding-inline-end: 44px;
+  }
+
+  .toggle-password {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-end: 6px;
+    transform: translateY(-50%);
+    min-inline-size: 32px;
+    min-block-size: 32px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .toggle-password:hover {
+    color: var(--text-primary);
+    background-color: var(--surface-hover);
+  }
+
+  .toggle-password svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+  }
+
+  .toggle-password .icon-hide { display: none; }
+  .toggle-password.is-visible .icon-show { display: none; }
+  .toggle-password.is-visible .icon-hide { display: block; }
+}
